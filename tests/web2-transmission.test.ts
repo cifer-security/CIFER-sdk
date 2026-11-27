@@ -417,3 +417,42 @@ describe('transmission reads', () => {
     });
   });
 });
+
+describe('createClient transmissions', () => {
+  it('uses the stored session, strips a trailing slash, and forwards requestId', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const session = createSession();
+    const fetchFn = mockFetch({
+      success: true,
+      transmissionId: 'tx-1',
+      changeId: 'ch-1',
+      secretId: 7,
+      outcome: 'pending',
+    });
+    const { createClient } = await import('../src/web2/client.js');
+    const client = createClient({
+      blackboxUrl: 'http://localhost:3010/',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    client.setSession(session);
+    await client.setupTransmission({
+      protocol: 'at_block',
+      blockNumber: 100,
+      recipientPrincipalId: 'recipient-1',
+      secretId: 7,
+      requestId: REQUEST_ID,
+    });
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3010/web2/transmission/setup');
+    const body = JSON.parse(String(init.body)) as { requestId: string };
+    expect(body.requestId).toBe(REQUEST_ID);
+    expect(session.ensureValid).toHaveBeenCalledOnce();
+  });
+
+  it('throws Web2SessionError when no session is stored', async () => {
+    const { createClient } = await import('../src/web2/client.js');
+    const { Web2SessionError } = await import('../src/internal/errors/index.js');
+    const client = createClient({ blackboxUrl: 'http://localhost:3010' });
+    await expect(client.listTransmissions()).rejects.toBeInstanceOf(Web2SessionError);
+  });
+});

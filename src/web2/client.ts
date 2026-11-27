@@ -39,6 +39,12 @@ import type {
   RequestTransferOrDelegatePermitParams,
   PrincipalByEmailResult,
   Ed25519Signer,
+  SetupTransmissionParams,
+  TransmissionChangeResult,
+  TransmissionFollowUpParams,
+  TransmissionListResult,
+  TransmissionLookupResult,
+  TransmissionUsage,
 } from '../types/web2.js';
 import type { DataConsumption, JobInfo, OutputFormat, InputFormat } from '../types/common.js';
 import type { EncryptPayloadResult, DecryptPayloadResult } from '../blackbox/payload.js';
@@ -50,6 +56,7 @@ import { createSecret, listSecrets } from './secret.js';
 import { setDelegate } from './delegate.js';
 import { requestPermit } from './permit.js';
 import { getByEmail } from './principal.js';
+import * as transmissionModule from './transmission.js';
 import * as payloadModule from './blackbox/payload.js';
 import * as filesModule from './blackbox/files.js';
 import * as jobsModule from './blackbox/jobs.js';
@@ -216,6 +223,96 @@ export interface Web2Client {
     | (Omit<RequestRotatePermitParams, 'blackboxUrl'> & { blackboxUrl?: string })
     | (Omit<RequestTransferOrDelegatePermitParams, 'session' | 'blackboxUrl'> & { session?: Web2Session; blackboxUrl?: string })
   ): Promise<RequestPermitResult>;
+
+  /**
+   * Set up a transmission with the stored session.
+   * Check `success` on the result. False means the setup did not become pending.
+   *
+   * `Omit` does not distribute over the protocol union, so this conditional
+   * keeps `blockNumber`, `consentees`, and `threshold` on their own variants.
+   */
+  setupTransmission(
+    params: SetupTransmissionParams extends infer P
+      ? P extends SetupTransmissionParams
+        ? Omit<P, 'session' | 'blackboxUrl' | 'fetch'> & {
+            session?: Web2Session;
+            blackboxUrl?: string;
+            fetch?: typeof fetch;
+          }
+        : never
+      : never,
+  ): Promise<TransmissionChangeResult>;
+
+  /** Cancel a pending transmission with the stored session. */
+  cancelTransmission(
+    params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+      session?: Web2Session;
+      blackboxUrl?: string;
+      fetch?: typeof fetch;
+    },
+  ): Promise<TransmissionChangeResult>;
+
+  /** Approve a consent transmission with the stored session. */
+  approveTransmission(
+    params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+      session?: Web2Session;
+      blackboxUrl?: string;
+      fetch?: typeof fetch;
+    },
+  ): Promise<TransmissionChangeResult>;
+
+  /** Withdraw a confirmed approval with the stored session. */
+  withdrawTransmission(
+    params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+      session?: Web2Session;
+      blackboxUrl?: string;
+      fetch?: typeof fetch;
+    },
+  ): Promise<TransmissionChangeResult>;
+
+  /** List pending transmissions for the stored session. */
+  listTransmissions(params?: {
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionListResult>;
+
+  /** Read the stored session's pending transmission for one secret. */
+  getTransmission(params: {
+    secretId: number | bigint;
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionLookupResult>;
+
+  /** List the stored session's pending, executed, and cancelled transmissions. */
+  listTransmissionHistory(params?: {
+    secretId?: number | bigint;
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionListResult>;
+
+  /** List consent transmissions waiting on the stored session. */
+  listConsentTransmissions(params?: {
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionListResult>;
+
+  /** List transmissions that name the stored session as recipient. */
+  listIncomingTransmissions(params?: {
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionListResult>;
+
+  /** Read protocol enablement, limits, and usage for the stored session. */
+  getTransmissionUsage(params?: {
+    session?: Web2Session;
+    blackboxUrl?: string;
+    fetch?: typeof fetch;
+  }): Promise<TransmissionUsage>;
 
   // --------------------------------------------------------------------------
   // Principal
@@ -549,6 +646,93 @@ export function createClient(config: Web2ClientConfig): Web2Client {
         payload: transferParams.payload,
         blackboxUrl: resolveBlackboxUrl(transferParams.blackboxUrl),
         fetch: resolveFetch(transferParams.fetch),
+      });
+    },
+
+    async setupTransmission(params) {
+      const request: SetupTransmissionParams = {
+        ...params,
+        session: requireSession(params.session),
+        blackboxUrl: resolveBlackboxUrl(params.blackboxUrl),
+        fetch: resolveFetch(params.fetch),
+      };
+      return transmissionModule.setupTransmission(request);
+    },
+
+    async cancelTransmission(params) {
+      return transmissionModule.cancelTransmission({
+        ...params,
+        session: requireSession(params.session),
+        blackboxUrl: resolveBlackboxUrl(params.blackboxUrl),
+        fetch: resolveFetch(params.fetch),
+      });
+    },
+
+    async approveTransmission(params) {
+      return transmissionModule.approveTransmission({
+        ...params,
+        session: requireSession(params.session),
+        blackboxUrl: resolveBlackboxUrl(params.blackboxUrl),
+        fetch: resolveFetch(params.fetch),
+      });
+    },
+
+    async withdrawTransmission(params) {
+      return transmissionModule.withdrawTransmission({
+        ...params,
+        session: requireSession(params.session),
+        blackboxUrl: resolveBlackboxUrl(params.blackboxUrl),
+        fetch: resolveFetch(params.fetch),
+      });
+    },
+
+    async listTransmissions(params) {
+      return transmissionModule.listTransmissions({
+        session: requireSession(params?.session),
+        blackboxUrl: resolveBlackboxUrl(params?.blackboxUrl),
+        fetch: resolveFetch(params?.fetch),
+      });
+    },
+
+    async getTransmission(params) {
+      return transmissionModule.getTransmission({
+        secretId: params.secretId,
+        session: requireSession(params.session),
+        blackboxUrl: resolveBlackboxUrl(params.blackboxUrl),
+        fetch: resolveFetch(params.fetch),
+      });
+    },
+
+    async listTransmissionHistory(params) {
+      return transmissionModule.listTransmissionHistory({
+        secretId: params?.secretId,
+        session: requireSession(params?.session),
+        blackboxUrl: resolveBlackboxUrl(params?.blackboxUrl),
+        fetch: resolveFetch(params?.fetch),
+      });
+    },
+
+    async listConsentTransmissions(params) {
+      return transmissionModule.listConsentTransmissions({
+        session: requireSession(params?.session),
+        blackboxUrl: resolveBlackboxUrl(params?.blackboxUrl),
+        fetch: resolveFetch(params?.fetch),
+      });
+    },
+
+    async listIncomingTransmissions(params) {
+      return transmissionModule.listIncomingTransmissions({
+        session: requireSession(params?.session),
+        blackboxUrl: resolveBlackboxUrl(params?.blackboxUrl),
+        fetch: resolveFetch(params?.fetch),
+      });
+    },
+
+    async getTransmissionUsage(params) {
+      return transmissionModule.getTransmissionUsage({
+        session: requireSession(params?.session),
+        blackboxUrl: resolveBlackboxUrl(params?.blackboxUrl),
+        fetch: resolveFetch(params?.fetch),
       });
     },
 

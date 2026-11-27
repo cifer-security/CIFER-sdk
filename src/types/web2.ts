@@ -810,6 +810,16 @@ export type SetupTransmissionParams =
   | SetupOnConsentTransmissionParams
   | SetupOnConsentAtBlockTransmissionParams;
 
+/**
+ * Cancel, approve, or withdraw an existing transmission.
+ *
+ * @public
+ */
+export interface TransmissionFollowUpParams extends TransmissionCallBase {
+  /** Id returned by setup. */
+  transmissionId: string;
+}
+
 // ============================================================================
 // Principal Types
 // ============================================================================

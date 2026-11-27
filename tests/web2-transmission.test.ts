@@ -256,3 +256,67 @@ describe('setupTransmission', () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });
+
+describe('transmission follow-ups', () => {
+  it('cancel signs action cancel and a payload of only transmissionId', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const fetchFn = mockFetch({
+      success: true,
+      transmissionId: 'tx-1',
+      changeId: 'ch-2',
+      secretId: 7,
+      outcome: 'cancelled',
+    });
+    const { cancelTransmission } = await import('../src/web2/transmission.js');
+    const result = await cancelTransmission({
+      session: createSession(),
+      secretId: 7,
+      transmissionId: 'tx-1',
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    expect(result.outcome).toBe('cancelled');
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3010/web2/transmission/cancel');
+    const body = JSON.parse(String(init.body)) as { data: string; payload: string };
+    expect(JSON.parse(body.payload)).toEqual({ transmissionId: 'tx-1' });
+    const { digest } = digestOf({ transmissionId: 'tx-1' });
+    expect(body.data).toBe(
+      `-1_7_${ADDRESS}_${NOW}_transmission_${REQUEST_ID}_cancel_${digest}`,
+    );
+  });
+
+  it('approve and withdraw use their own paths', async () => {
+    const fetchFn = mockFetch({ success: true, transmissionId: 'tx-1', changeId: 'ch', secretId: 7, outcome: 'pending' });
+    const { approveTransmission, withdrawTransmission } = await import('../src/web2/transmission.js');
+    const params = {
+      session: createSession(),
+      secretId: 7,
+      transmissionId: 'tx-1',
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    };
+    await approveTransmission(params);
+    await withdrawTransmission(params);
+    const urls = fetchFn.mock.calls.map((call) => (call as [string])[0]);
+    expect(urls).toEqual([
+      'http://localhost:3010/web2/transmission/approve',
+      'http://localhost:3010/web2/transmission/withdraw',
+    ]);
+  });
+
+  it('rejects an empty transmissionId before fetch', async () => {
+    const fetchFn = mockFetch({});
+    const { cancelTransmission } = await import('../src/web2/transmission.js');
+    await expect(cancelTransmission({
+      session: createSession(),
+      secretId: 7,
+      transmissionId: '',
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toThrow('transmissionId is required');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+});

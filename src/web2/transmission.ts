@@ -8,6 +8,7 @@ import { WEB2_CHAIN_ID } from '../types/common.js';
 import type {
   SetupTransmissionParams,
   TransmissionChangeResult,
+  TransmissionFollowUpParams,
   Web2Session,
 } from '../types/web2.js';
 import { signDataString } from '../internal/auth/signer.js';
@@ -198,4 +199,43 @@ export async function setupTransmission(
     blackboxUrl: params.blackboxUrl,
     fetch: params.fetch,
   });
+}
+
+function assertTransmissionId(transmissionId: string): void {
+  if (transmissionId.length === 0) {
+    throw new Web2AuthError('transmissionId is required');
+  }
+}
+
+async function followUp(
+  action: 'cancel' | 'approve' | 'withdraw',
+  params: TransmissionFollowUpParams,
+): Promise<TransmissionChangeResult> {
+  resolveRequestId(params.requestId);
+  canonicalSecretId(params.secretId);
+  assertTransmissionId(params.transmissionId);
+  return postChange({
+    action,
+    session: params.session,
+    secretId: params.secretId,
+    payload: { transmissionId: params.transmissionId },
+    requestId: params.requestId,
+    blackboxUrl: params.blackboxUrl,
+    fetch: params.fetch,
+  });
+}
+
+/** Cancel a pending transmission. Requires the owner's live session. */
+export function cancelTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult> {
+  return followUp('cancel', params);
+}
+
+/** Record this consentee's approval. Requires that consentee's live session. */
+export function approveTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult> {
+  return followUp('approve', params);
+}
+
+/** Remove this consentee's confirmed approval. Requires that consentee's live session. */
+export function withdrawTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult> {
+  return followUp('withdraw', params);
 }

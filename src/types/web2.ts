@@ -736,7 +736,12 @@ export interface TransmissionChangeResult {
   error?: string;
 }
 
-interface TransmissionCallBase {
+/**
+ * Shared session, secret id, request id, Blackbox URL, and fetch fields for a transmission change.
+ *
+ * @public
+ */
+export interface TransmissionCallBase {
   /** Active Web2 session. */
   session: Web2Session;
   /** Positive safe integer secret id. */

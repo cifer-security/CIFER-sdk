@@ -2121,8 +2121,6 @@ declare namespace session {
 // @public
 function setDelegate(params: SetWeb2DelegateParams): Promise<SetWeb2DelegateResult>;
 
-// Warning: (ae-forgotten-export) The symbol "TransmissionCallBase" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface SetupAtBlockTransmissionParams extends TransmissionCallBase {
     blockNumber: number;
@@ -2230,8 +2228,8 @@ declare namespace transmission {
     }
 }
 
-// @public (undocumented)
-interface TransmissionCallBase {
+// @public
+export interface TransmissionCallBase {
     blackboxUrl: string;
     fetch?: typeof fetch;
     requestId?: string;

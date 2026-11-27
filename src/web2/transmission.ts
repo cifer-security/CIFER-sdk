@@ -9,6 +9,12 @@ import type {
   SetupTransmissionParams,
   TransmissionChangeResult,
   TransmissionFollowUpParams,
+  TransmissionHistoryParams,
+  TransmissionListResult,
+  TransmissionLookupResult,
+  TransmissionReadParams,
+  TransmissionSecretReadParams,
+  TransmissionUsage,
   Web2Session,
 } from '../types/web2.js';
 import { signDataString } from '../internal/auth/signer.js';
@@ -238,4 +244,112 @@ export function approveTransmission(params: TransmissionFollowUpParams): Promise
 /** Remove this consentee's confirmed approval. Requires that consentee's live session. */
 export function withdrawTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult> {
   return followUp('withdraw', params);
+}
+
+async function signedRead(params: TransmissionReadParams): Promise<{
+  base: string;
+  fetchFn: typeof fetch;
+  data: string;
+  signature: string;
+}> {
+  await params.session.ensureValid();
+  const sessionAddress = await params.session.signer.getAddress();
+  const timestamp = Date.now();
+  const dataString = `${WEB2_CHAIN_ID}_${params.session.principalId}_${sessionAddress}_${timestamp}`;
+  const signed = await signDataString(dataString, params.session.signer);
+  return {
+    base: normalizeUrl(params.blackboxUrl),
+    fetchFn: params.fetch ?? fetch,
+    data: signed.data,
+    signature: signed.signature,
+  };
+}
+
+function readUrl(
+  base: string,
+  path: string,
+  data: string,
+  signature: string,
+  extra?: { includeHistory?: boolean; secretId?: string },
+): string {
+  const query = new URLSearchParams();
+  query.set('data', data);
+  query.set('signature', signature);
+  if (extra?.includeHistory) query.set('includeHistory', 'true');
+  if (extra?.secretId !== undefined) query.set('secretId', extra.secretId);
+  return `${base}${path}?${query.toString()}`;
+}
+
+async function getJson<T>(fetchFn: typeof fetch, url: string, endpoint: string): Promise<T> {
+  const response = await fetchFn(url, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) {
+    const errorBody = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    const msg =
+      (typeof errorBody.error === 'string' && errorBody.error) ||
+      (typeof errorBody.message === 'string' && errorBody.message) ||
+      `Transmission read failed with status ${response.status}`;
+    throw new BlackboxError(msg, { statusCode: response.status, endpoint });
+  }
+  return (await response.json()) as T;
+}
+
+/** Every pending transmission the caller set up. */
+export async function listTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult> {
+  const read = await signedRead(params);
+  return getJson(read.fetchFn, readUrl(read.base, '/web2/transmission', read.data, read.signature), '/web2/transmission');
+}
+
+/** The caller's pending transmission for one secret, or null. */
+export async function getTransmission(params: TransmissionSecretReadParams): Promise<TransmissionLookupResult> {
+  const secretId = canonicalSecretId(params.secretId);
+  const read = await signedRead(params);
+  return getJson(
+    read.fetchFn,
+    readUrl(read.base, '/web2/transmission', read.data, read.signature, { secretId }),
+    '/web2/transmission',
+  );
+}
+
+/** Pending, executed, and cancelled transmissions the caller set up. */
+export async function listTransmissionHistory(params: TransmissionHistoryParams): Promise<TransmissionListResult> {
+  const secretId = params.secretId === undefined ? undefined : canonicalSecretId(params.secretId);
+  const read = await signedRead(params);
+  return getJson(
+    read.fetchFn,
+    readUrl(read.base, '/web2/transmission', read.data, read.signature, { includeHistory: true, secretId }),
+    '/web2/transmission',
+  );
+}
+
+/** Pending consent transmissions that name the caller, with `callerApproved`. */
+export async function listConsentTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult> {
+  const read = await signedRead(params);
+  return getJson(
+    read.fetchFn,
+    readUrl(read.base, '/web2/transmissions/consent', read.data, read.signature),
+    '/web2/transmissions/consent',
+  );
+}
+
+/** Pending or executed transmissions that name the caller as recipient. */
+export async function listIncomingTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult> {
+  const read = await signedRead(params);
+  return getJson(
+    read.fetchFn,
+    readUrl(read.base, '/web2/transmissions/incoming', read.data, read.signature),
+    '/web2/transmissions/incoming',
+  );
+}
+
+/** Enabled protocols, limits, used counts, and the current cycle bounds. */
+export async function getTransmissionUsage(params: TransmissionReadParams): Promise<TransmissionUsage> {
+  const read = await signedRead(params);
+  return getJson(
+    read.fetchFn,
+    readUrl(read.base, '/web2/transmission/usage', read.data, read.signature),
+    '/web2/transmission/usage',
+  );
 }

@@ -320,3 +320,100 @@ describe('transmission follow-ups', () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });
+
+describe('transmission reads', () => {
+  it('lists pending transmissions with the four-part session string', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const session = createSession();
+    const fetchFn = mockFetch({ transmissions: [] });
+    const { listTransmissions } = await import('../src/web2/transmission.js');
+    const result = await listTransmissions({
+      session,
+      blackboxUrl: 'http://localhost:3010/',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    expect(result.transmissions).toEqual([]);
+    expect(session.ensureValid).toHaveBeenCalledOnce();
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+    expect(init.method).toBe('GET');
+    expect(url).toBe(
+      `http://localhost:3010/web2/transmission?data=${encodeURIComponent(`-1_owner-principal_${ADDRESS}_${NOW}`)}&signature=${encodeURIComponent('0x' + 'ab'.repeat(65))}`,
+    );
+  });
+
+  it('gets one secret and keeps a null transmission', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const fetchFn = mockFetch({ transmission: null });
+    const { getTransmission } = await import('../src/web2/transmission.js');
+    const result = await getTransmission({
+      session: createSession(),
+      secretId: 7,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    expect(result.transmission).toBeNull();
+    const url = (fetchFn.mock.calls[0] as [string])[0];
+    expect(url).toContain('/web2/transmission?');
+    expect(url).toContain('secretId=7');
+    expect(url).not.toContain('includeHistory');
+  });
+
+  it('requests history for one secret', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const fetchFn = mockFetch({ transmissions: [] });
+    const { listTransmissionHistory } = await import('../src/web2/transmission.js');
+    await listTransmissionHistory({
+      session: createSession(),
+      secretId: 7,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    const url = (fetchFn.mock.calls[0] as [string])[0];
+    expect(url).toContain('includeHistory=true');
+    expect(url).toContain('secretId=7');
+  });
+
+  it('reads consent, incoming, and usage from their routes', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const usage = {
+      enabled: { at_block: false, on_consent: true, on_consent_at_block: false },
+      limits: { at_block: 0, on_consent: 2, on_consent_at_block: 0 },
+      used: { at_block: 0, on_consent: 1, on_consent_at_block: 0 },
+      period_start: 10,
+      period_end: 20,
+    };
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ transmissions: [{ callerApproved: false }] }) })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ transmissions: [] }) })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => usage });
+    const session = createSession();
+    const { listConsentTransmissions, listIncomingTransmissions, getTransmissionUsage } = await import('../src/web2/transmission.js');
+    const shared = { session, blackboxUrl: 'http://localhost:3010', fetch: fetchFn as unknown as typeof fetch };
+    const consent = await listConsentTransmissions(shared);
+    const incoming = await listIncomingTransmissions(shared);
+    const got = await getTransmissionUsage(shared);
+    expect(consent.transmissions[0]?.callerApproved).toBe(false);
+    expect(incoming.transmissions).toEqual([]);
+    expect(got.period_start).toBe(10);
+    expect(got.period_end).toBe(20);
+    const urls = fetchFn.mock.calls.map((call) => (call as [string])[0]);
+    expect(urls[0]).toContain('/web2/transmissions/consent?');
+    expect(urls[1]).toContain('/web2/transmissions/incoming?');
+    expect(urls[2]).toContain('/web2/transmission/usage?');
+  });
+
+  it('throws BlackboxError when a read is not ok', async () => {
+    const fetchFn = mockFetch({ error: 'recovery in progress' }, 503);
+    const { listTransmissions } = await import('../src/web2/transmission.js');
+    await expect(listTransmissions({
+      session: createSession(),
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toMatchObject({
+      name: 'BlackboxError',
+      message: 'recovery in progress',
+      statusCode: 503,
+      endpoint: '/web2/transmission',
+    });
+  });
+});

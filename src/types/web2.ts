@@ -859,3 +859,112 @@ export interface Web2BlackboxBaseParams {
   /** Custom fetch implementation */
   fetch?: typeof fetch;
 }
+
+/**
+ * One transmission row as Blackbox returns it on the user reads.
+ *
+ * @public
+ */
+export interface TransmissionView {
+  /** Transmission id. */
+  transmissionId: string;
+  /** Secret id. */
+  secretId: number;
+  /** Principal who set the transmission up. */
+  ownerPrincipalId: string;
+  /** Principal who receives the secret when it executes. */
+  recipientPrincipalId: string;
+  /** Protocol chosen at setup. */
+  protocol: TransmissionProtocol;
+  /** Base block, or null when the protocol has no block. */
+  blockNumber: number | null;
+  /** Consentee principal ids. Empty for at_block. */
+  consentees: string[];
+  /** Consent threshold, or null for at_block. */
+  threshold: number | null;
+  /** Latest accepted action. */
+  action: string;
+  /** Blackbox attempt state. */
+  state: string;
+  /** User-facing outcome once the attempt is accepted. */
+  outcome: 'pending' | 'executed' | 'cancelled' | null;
+  /** Acceptance time in milliseconds, or null before acceptance. */
+  acceptedAt: number | null;
+  /** Creation time in milliseconds. */
+  createdAt: number;
+  /** Consent reads only. True when this caller already has a confirmed approval. */
+  callerApproved?: boolean;
+}
+
+/**
+ * List returned by the pending, history, consent, and incoming reads.
+ *
+ * @public
+ */
+export interface TransmissionListResult {
+  /** Transmissions visible to this caller. Empty means none. */
+  transmissions: TransmissionView[];
+}
+
+/**
+ * One secret's pending transmission, or null.
+ *
+ * @public
+ */
+export interface TransmissionLookupResult {
+  /** Pending transmission for the secret, or null. */
+  transmission: TransmissionView | null;
+}
+
+/**
+ * Enablement, limits, and usage for the caller's current cycle.
+ * `period_start` and `period_end` keep Blackbox's field names.
+ *
+ * @public
+ */
+export interface TransmissionUsage {
+  /** Whether an admin has enabled each protocol. */
+  enabled: Record<TransmissionProtocol, boolean>;
+  /** Limit for each protocol this cycle. */
+  limits: Record<TransmissionProtocol, number>;
+  /** Pending or executed setups accepted in this cycle. */
+  used: Record<TransmissionProtocol, number>;
+  /** Cycle start, milliseconds, or null when Blackbox has no window. */
+  period_start: number | null;
+  /** Cycle end, milliseconds, or null when Blackbox has no window. */
+  period_end: number | null;
+}
+
+/**
+ * Session-authenticated transmission read.
+ *
+ * @public
+ */
+export interface TransmissionReadParams {
+  /** Active Web2 session. */
+  session: Web2Session;
+  /** Blackbox URL. */
+  blackboxUrl: string;
+  /** Custom fetch implementation. */
+  fetch?: typeof fetch;
+}
+
+/**
+ * Read the caller's pending transmission for one secret.
+ *
+ * @public
+ */
+export interface TransmissionSecretReadParams extends TransmissionReadParams {
+  /** Positive safe integer secret id. */
+  secretId: number | bigint;
+}
+
+/**
+ * History read. `secretId` narrows it to one secret.
+ *
+ * @public
+ */
+export interface TransmissionHistoryParams extends TransmissionReadParams {
+  /** Optional positive safe integer secret id. */
+  secretId?: number | bigint;
+}

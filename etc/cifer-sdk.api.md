@@ -28,6 +28,9 @@ interface AbiFunction {
 export type Address = `0x${string}`;
 
 // @public
+function approveTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult>;
+
+// @public
 function assertCommitmentIntegrity(data: CommitmentData, metadata?: CIFERMetadata): void;
 
 declare namespace auth {
@@ -248,6 +251,9 @@ export interface CallRequest {
     data: Hex;
     to: Address;
 }
+
+// @public
+function cancelTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult>;
 
 // @public
 export interface ChainConfig {
@@ -1196,6 +1202,12 @@ function getStatus(jobId: string, blackboxUrl: string, options?: {
 export function getSupportedChainIds(discovery: DiscoveryResult): ChainId[];
 
 // @public
+function getTransmission(params: TransmissionSecretReadParams): Promise<TransmissionLookupResult>;
+
+// @public
+function getTransmissionUsage(params: TransmissionReadParams): Promise<TransmissionUsage>;
+
+// @public
 export type Hex = `0x${string}`;
 
 // @public
@@ -1401,6 +1413,12 @@ function list(params: ListJobsParams): Promise<ListJobsResult>;
 function list_2(params: Web2ListJobsParams): Promise<ListJobsResult>;
 
 // @public
+function listConsentTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult>;
+
+// @public
+function listIncomingTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult>;
+
+// @public
 interface ListJobsParams {
     blackboxUrl: string;
     chainId: ChainId;
@@ -1419,6 +1437,12 @@ interface ListJobsResult {
 
 // @public
 function listSecrets(params: ListWeb2SecretsParams): Promise<ListWeb2SecretsResult>;
+
+// @public
+function listTransmissionHistory(params: TransmissionHistoryParams): Promise<TransmissionListResult>;
+
+// @public
+function listTransmissions(params: TransmissionReadParams): Promise<TransmissionListResult>;
 
 // @public
 export interface ListWeb2SecretsParams {
@@ -2097,6 +2121,38 @@ declare namespace session {
 // @public
 function setDelegate(params: SetWeb2DelegateParams): Promise<SetWeb2DelegateResult>;
 
+// Warning: (ae-forgotten-export) The symbol "TransmissionCallBase" needs to be exported by the entry point index.d.ts
+//
+// @public
+export interface SetupAtBlockTransmissionParams extends TransmissionCallBase {
+    blockNumber: number;
+    protocol: 'at_block';
+    recipientPrincipalId: string;
+}
+
+// @public
+export interface SetupOnConsentAtBlockTransmissionParams extends TransmissionCallBase {
+    blockNumber: number;
+    consentees: string[];
+    protocol: 'on_consent_at_block';
+    recipientPrincipalId: string;
+    threshold: number;
+}
+
+// @public
+export interface SetupOnConsentTransmissionParams extends TransmissionCallBase {
+    consentees: string[];
+    protocol: 'on_consent';
+    recipientPrincipalId: string;
+    threshold: number;
+}
+
+// @public
+function setupTransmission(params: SetupTransmissionParams): Promise<TransmissionChangeResult>;
+
+// @public
+export type SetupTransmissionParams = SetupAtBlockTransmissionParams | SetupOnConsentTransmissionParams | SetupOnConsentAtBlockTransmissionParams;
+
 // @public
 export interface SetWeb2DelegateParams {
     blackboxUrl: string;
@@ -2157,6 +2213,102 @@ export interface TransactionReceipt {
     logs: Log[];
     status: 0 | 1;
     transactionHash: Hex;
+}
+
+declare namespace transmission {
+    export {
+        setupTransmission,
+        cancelTransmission,
+        approveTransmission,
+        withdrawTransmission,
+        listTransmissions,
+        getTransmission,
+        listTransmissionHistory,
+        listConsentTransmissions,
+        listIncomingTransmissions,
+        getTransmissionUsage
+    }
+}
+
+// @public (undocumented)
+interface TransmissionCallBase {
+    blackboxUrl: string;
+    fetch?: typeof fetch;
+    requestId?: string;
+    secretId: number | bigint;
+    session: Web2Session;
+}
+
+// @public
+export interface TransmissionChangeResult {
+    changeId: string;
+    error?: string;
+    outcome?: 'pending' | 'cancelled';
+    secretId: number;
+    success: boolean;
+    transmissionId: string;
+}
+
+// @public
+export interface TransmissionFollowUpParams extends TransmissionCallBase {
+    transmissionId: string;
+}
+
+// @public
+export interface TransmissionHistoryParams extends TransmissionReadParams {
+    secretId?: number | bigint;
+}
+
+// @public
+export interface TransmissionListResult {
+    transmissions: TransmissionView[];
+}
+
+// @public
+export interface TransmissionLookupResult {
+    transmission: TransmissionView | null;
+}
+
+// @public
+export type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block';
+
+// @public
+export interface TransmissionReadParams {
+    blackboxUrl: string;
+    fetch?: typeof fetch;
+    session: Web2Session;
+}
+
+// @public
+export interface TransmissionSecretReadParams extends TransmissionReadParams {
+    secretId: number | bigint;
+}
+
+// @public
+export interface TransmissionUsage {
+    enabled: Record<TransmissionProtocol, boolean>;
+    limits: Record<TransmissionProtocol, number>;
+    period_end: number | null;
+    period_start: number | null;
+    used: Record<TransmissionProtocol, number>;
+}
+
+// @public
+export interface TransmissionView {
+    acceptedAt: number | null;
+    action: string;
+    blockNumber: number | null;
+    callerApproved?: boolean;
+    consentees: string[];
+    createdAt: number;
+    outcome: 'pending' | 'executed' | 'cancelled' | null;
+    ownerPrincipalId: string;
+    protocol: TransmissionProtocol;
+    recipientPrincipalId: string;
+    secretId: number;
+    state: string;
+    threshold: number | null;
+    transmissionId: string;
 }
 
 // @public
@@ -2252,6 +2404,7 @@ declare namespace web2 {
         secret,
         delegate,
         permit,
+        transmission,
         principal,
         blackbox_2 as blackbox,
         createClient,
@@ -2278,7 +2431,17 @@ export interface Web2BlackboxBaseParams {
 
 // @public
 interface Web2Client {
+    approveTransmission(params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionChangeResult>;
     readonly blackboxUrl: string;
+    cancelTransmission(params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionChangeResult>;
     createManagedSession(params: {
         principalId: string;
         ed25519Signer: Ed25519Signer;
@@ -2326,6 +2489,17 @@ interface Web2Client {
         blackboxUrl?: string;
         fetch?: typeof fetch;
     }): Promise<GetSessionStatusResult>;
+    getTransmission(params: {
+        secretId: number | bigint;
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionLookupResult>;
+    getTransmissionUsage(params?: {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionUsage>;
     // (undocumented)
     jobs: {
         getStatus(jobId: string, blackboxUrl?: string, options?: {
@@ -2365,11 +2539,32 @@ interface Web2Client {
             fetch?: typeof fetch;
         }): Promise<DataConsumption>;
     };
+    listConsentTransmissions(params?: {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionListResult>;
+    listIncomingTransmissions(params?: {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionListResult>;
     listSecrets(params?: {
         session?: Web2Session;
         blackboxUrl?: string;
         fetch?: typeof fetch;
     }): Promise<ListWeb2SecretsResult>;
+    listTransmissionHistory(params?: {
+        secretId?: number | bigint;
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionListResult>;
+    listTransmissions(params?: {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionListResult>;
     // (undocumented)
     payload: {
         encryptPayload(params: {
@@ -2408,7 +2603,17 @@ interface Web2Client {
         fetch?: typeof fetch;
     }): Promise<SetWeb2DelegateResult>;
     setSession(session: Web2Session): void;
+    setupTransmission(params: SetupTransmissionParams extends infer P ? P extends SetupTransmissionParams ? Omit<P, 'session' | 'blackboxUrl' | 'fetch'> & {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    } : never : never): Promise<TransmissionChangeResult>;
     useExistingSessionKey(params: UseExistingSessionKeyParams): Web2Session;
+    withdrawTransmission(params: Omit<TransmissionFollowUpParams, 'session' | 'blackboxUrl' | 'fetch'> & {
+        session?: Web2Session;
+        blackboxUrl?: string;
+        fetch?: typeof fetch;
+    }): Promise<TransmissionChangeResult>;
 }
 
 // @public
@@ -2560,5 +2765,8 @@ export class Web2SessionError extends Web2Error {
 //
 // @public
 export function withBlockFreshRetry<T>(fn: (getFreshBlock: () => Promise<number>) => Promise<T>, readClient: ReadClient, chainId: ChainId, options?: RetryOptions): Promise<T>;
+
+// @public
+function withdrawTransmission(params: TransmissionFollowUpParams): Promise<TransmissionChangeResult>;
 
 ```

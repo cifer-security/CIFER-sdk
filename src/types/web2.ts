@@ -705,6 +705,112 @@ export interface RequestPermitResult {
 }
 
 // ============================================================================
+// Transmission Types
+// ============================================================================
+
+/**
+ * Transmission protocol selected at setup.
+ *
+ * @public
+ */
+export type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block';
+
+/**
+ * Body Blackbox returns for setup, cancel, approve, and withdraw.
+ * HTTP 200 with `success: false` is a finished failure, not an exception.
+ *
+ * @public
+ */
+export interface TransmissionChangeResult {
+  /** Whether all five nodes stored the change. */
+  success: boolean;
+  /** Transmission id assigned by Blackbox. */
+  transmissionId: string;
+  /** Change id assigned by Blackbox. */
+  changeId: string;
+  /** Secret the change applies to. */
+  secretId: number;
+  /** Present when `success` is true. */
+  outcome?: 'pending' | 'cancelled';
+  /** Present when `success` is false. */
+  error?: string;
+}
+
+interface TransmissionCallBase {
+  /** Active Web2 session. */
+  session: Web2Session;
+  /** Positive safe integer secret id. */
+  secretId: number | bigint;
+  /**
+   * Optional lowercase UUIDv4. Omit to generate one.
+   * Reuse the same value only to read the stored result of the same body.
+   */
+  requestId?: string;
+  /** Blackbox URL. */
+  blackboxUrl: string;
+  /** Custom fetch implementation. */
+  fetch?: typeof fetch;
+}
+
+/**
+ * Setup an AtBlock transmission.
+ *
+ * @public
+ */
+export interface SetupAtBlockTransmissionParams extends TransmissionCallBase {
+  /** Protocol discriminator. */
+  protocol: 'at_block';
+  /** Existing principal that will receive the secret. Not the owner. */
+  recipientPrincipalId: string;
+  /** Base block that must be reached. Blackbox requires it to be in the future. */
+  blockNumber: number;
+}
+
+/**
+ * Setup an OnConsent transmission.
+ *
+ * @public
+ */
+export interface SetupOnConsentTransmissionParams extends TransmissionCallBase {
+  /** Protocol discriminator. */
+  protocol: 'on_consent';
+  /** Existing principal that will receive the secret. Not the owner. */
+  recipientPrincipalId: string;
+  /** One to fifteen distinct principal ids. The owner cannot be one of them. */
+  consentees: string[];
+  /** Integer from 1 through `consentees.length`. */
+  threshold: number;
+}
+
+/**
+ * Setup an OnConsentAtBlock transmission.
+ *
+ * @public
+ */
+export interface SetupOnConsentAtBlockTransmissionParams extends TransmissionCallBase {
+  /** Protocol discriminator. */
+  protocol: 'on_consent_at_block';
+  /** Existing principal that will receive the secret. Not the owner. */
+  recipientPrincipalId: string;
+  /** Base block that must be reached. Blackbox requires it to be in the future. */
+  blockNumber: number;
+  /** One to fifteen distinct principal ids. The owner cannot be one of them. */
+  consentees: string[];
+  /** Integer from 1 through `consentees.length`. */
+  threshold: number;
+}
+
+/**
+ * Setup parameters, discriminated by `protocol`.
+ *
+ * @public
+ */
+export type SetupTransmissionParams =
+  | SetupAtBlockTransmissionParams
+  | SetupOnConsentTransmissionParams
+  | SetupOnConsentAtBlockTransmissionParams;
+
+// ============================================================================
 // Principal Types
 // ============================================================================
 

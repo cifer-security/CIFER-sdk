@@ -1,0 +1,258 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { sha256 } from '@noble/hashes/sha256';
+import type { Address, Hex } from '../src/types/common.js';
+import type { Web2Session } from '../src/types/web2.js';
+import { Web2AuthError } from '../src/internal/errors/index.js';
+
+const ADDRESS = '0x1234567890123456789012345678901234567890' as Address;
+const REQUEST_ID = '11111111-1111-4111-8111-111111111111';
+const NOW = 1_700_000_000_000;
+
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function digestOf(payload: Record<string, unknown>): { payloadStr: string; digest: string } {
+  const payloadStr = JSON.stringify(payload);
+  return { payloadStr, digest: hex(sha256(new TextEncoder().encode(payloadStr))) };
+}
+
+function createSession(): Web2Session {
+  return {
+    principalId: 'owner-principal',
+    sessionAddress: ADDRESS,
+    expiresAt: new Date(NOW + 900_000).toISOString(),
+    signer: {
+      getAddress: vi.fn().mockResolvedValue(ADDRESS),
+      signMessage: vi.fn().mockResolvedValue(('0x' + 'ab'.repeat(65)) as Hex),
+    },
+    isManaged: true,
+    renew: vi.fn().mockResolvedValue(undefined),
+    ensureValid: vi.fn().mockResolvedValue(undefined),
+  };
+}
+
+function mockFetch(body: unknown, status = 200): ReturnType<typeof vi.fn> {
+  return vi.fn().mockResolvedValue({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('setupTransmission', () => {
+  it('signs the eight-part transmission string and posts the compact at_block payload', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const session = createSession();
+    const fetchFn = mockFetch({
+      success: true,
+      transmissionId: 'tx-1',
+      changeId: 'ch-1',
+      secretId: 7,
+      outcome: 'pending',
+    });
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    const payload = {
+      blockNumber: 100,
+      protocol: 'at_block' as const,
+      recipientPrincipalId: 'recipient-1',
+    };
+    const { payloadStr, digest } = digestOf(payload);
+
+    const result = await setupTransmission({
+      ...payload,
+      session,
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010/',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+
+    expect(session.ensureValid).toHaveBeenCalledOnce();
+    expect(result.success).toBe(true);
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3010/web2/transmission/setup');
+    const body = JSON.parse(String(init.body)) as {
+      requestId: string;
+      data: string;
+      signature: string;
+      payload: string;
+    };
+    expect(body.requestId).toBe(REQUEST_ID);
+    expect(body.payload).toBe(payloadStr);
+    expect(JSON.parse(body.payload)).toEqual(payload);
+    expect(body.data).toBe(
+      `-1_7_${ADDRESS}_${NOW}_transmission_${REQUEST_ID}_setup_${digest}`,
+    );
+    expect(body.signature).toBe('0x' + 'ab'.repeat(65));
+    expect(init.method).toBe('POST');
+  });
+
+  it('omits blockNumber from an on_consent payload', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const fetchFn = mockFetch({ success: true, transmissionId: 'tx', changeId: 'ch', secretId: 7, outcome: 'pending' });
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    await setupTransmission({
+      protocol: 'on_consent',
+      recipientPrincipalId: 'recipient-1',
+      consentees: ['c-1', 'c-2'],
+      threshold: 2,
+      session: createSession(),
+      secretId: 7n,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    const body = JSON.parse(String((fetchFn.mock.calls[0] as [string, RequestInit])[1].body)) as { payload: string };
+    expect(JSON.parse(body.payload)).toEqual({
+      consentees: ['c-1', 'c-2'],
+      protocol: 'on_consent',
+      recipientPrincipalId: 'recipient-1',
+      threshold: 2,
+    });
+  });
+
+  it('returns HTTP 200 success false without throwing', async () => {
+    const fetchFn = mockFetch({
+      success: false,
+      transmissionId: 'tx-1',
+      changeId: 'ch-1',
+      secretId: 7,
+      error: 'Transmission was not stored by all five nodes',
+    });
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    const result = await setupTransmission({
+      protocol: 'at_block',
+      blockNumber: 100,
+      recipientPrincipalId: 'recipient-1',
+      session: createSession(),
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Transmission was not stored by all five nodes');
+  });
+
+  it('throws BlackboxError on HTTP 409', async () => {
+    const fetchFn = mockFetch({ error: 'previous attempt is still clearing' }, 409);
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    await expect(setupTransmission({
+      protocol: 'at_block',
+      blockNumber: 100,
+      recipientPrincipalId: 'recipient-1',
+      session: createSession(),
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toMatchObject({
+      name: 'BlackboxError',
+      message: 'previous attempt is still clearing',
+      statusCode: 409,
+      endpoint: '/web2/transmission/setup',
+    });
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a bad requestId, a zero secret, and a duplicate consentee before fetch', async () => {
+    const fetchFn = mockFetch({});
+    const session = createSession();
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    const base = {
+      protocol: 'on_consent' as const,
+      recipientPrincipalId: 'recipient-1',
+      consentees: ['c-1', 'c-1'],
+      threshold: 1,
+      session,
+      secretId: 0,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    };
+    await expect(setupTransmission({ ...base, secretId: 7, requestId: 'nope' })).rejects.toBeInstanceOf(Web2AuthError);
+    await expect(setupTransmission({ ...base, requestId: REQUEST_ID })).rejects.toBeInstanceOf(Web2AuthError);
+    await expect(setupTransmission({
+      ...base,
+      secretId: 7,
+      requestId: REQUEST_ID,
+    })).rejects.toThrow('consentees must be distinct');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('generates one requestId and puts that same id in the signature', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    const fetchFn = mockFetch({ success: true, transmissionId: 'tx', changeId: 'ch', secretId: 7, outcome: 'pending' });
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    await setupTransmission({
+      protocol: 'on_consent_at_block',
+      blockNumber: 100,
+      recipientPrincipalId: 'recipient-1',
+      consentees: ['c-2', 'c-1'],
+      threshold: 1,
+      session: createSession(),
+      secretId: 7,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    });
+    const body = JSON.parse(String((fetchFn.mock.calls[0] as [string, RequestInit])[1].body)) as {
+      requestId: string;
+      data: string;
+      payload: string;
+    };
+    expect(body.requestId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(body.data).toContain(`_transmission_${body.requestId}_setup_`);
+    expect(JSON.parse(body.payload)).toEqual({
+      blockNumber: 100,
+      consentees: ['c-2', 'c-1'],
+      protocol: 'on_consent_at_block',
+      recipientPrincipalId: 'recipient-1',
+      threshold: 1,
+    });
+  });
+
+  it('rejects the owner as recipient, 16 consentees, and a zero threshold before fetch', async () => {
+    const fetchFn = mockFetch({});
+    const session = createSession();
+    const { setupTransmission } = await import('../src/web2/transmission.js');
+    await expect(setupTransmission({
+      protocol: 'at_block',
+      blockNumber: 100,
+      recipientPrincipalId: session.principalId,
+      session,
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toThrow('recipientPrincipalId must be a principal other than the owner');
+    await expect(setupTransmission({
+      protocol: 'on_consent',
+      recipientPrincipalId: 'recipient-1',
+      consentees: Array.from({ length: 16 }, (_, i) => `c-${i}`),
+      threshold: 1,
+      session,
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toThrow('consentees must be 1 to 15 principals');
+    await expect(setupTransmission({
+      protocol: 'on_consent',
+      recipientPrincipalId: 'recipient-1',
+      consentees: ['c-1'],
+      threshold: 0,
+      session,
+      secretId: 7,
+      requestId: REQUEST_ID,
+      blackboxUrl: 'http://localhost:3010',
+      fetch: fetchFn as unknown as typeof fetch,
+    })).rejects.toThrow('threshold must be an integer from 1 through the consentee count');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+});

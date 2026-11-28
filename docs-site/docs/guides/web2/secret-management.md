@@ -127,6 +127,12 @@ const transferResult = await web2.permit.requestPermit({
 });
 ```
 
+## Secret transmissions
+
+Schedule one automatic ownership transfer for a secret: at a Base block, when enough consentees approve, or both. This uses the live session and does not send email. See [Secret Transmissions](/docs/guides/web2/transmissions).
+
+While a transmission is pending, a transfer permit for that secret fails on Blackbox. Delegate changes stay allowed.
+
 ## Error Handling
 
 ```typescript

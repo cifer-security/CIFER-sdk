@@ -226,6 +226,7 @@ const encrypted = await web2.blackbox.payload.encryptPayload({
 
 - [Account Management](/docs/guides/web2/authentication) - Registration, keys, sessions, password reset, and account deletion
 - [Secret Management (Web2)](/docs/guides/web2/secret-management) - Delegates, permits, and more
+- [Secret Transmissions (Web2)](/docs/guides/web2/transmissions) - Schedule one automatic ownership transfer
 - [Text Encryption (Web2)](/docs/guides/web2/text-encryption) - Encrypt and decrypt text payloads
 - [File Encryption (Web2)](/docs/guides/web2/file-encryption) - Encrypt and decrypt large files
 - [Core Concepts](/docs/getting-started/concepts) - Understand secrets, delegation, and the encryption model

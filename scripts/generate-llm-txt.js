@@ -65,6 +65,7 @@ ${SEPARATOR}
    - web2.secret
    - web2.delegate
    - web2.permit
+   - web2.transmission
    - web2.principal
    - web2.blackbox (payload, files, jobs)
    - web2.createClient
@@ -1664,7 +1665,78 @@ requestPermit(params): Promise<RequestPermitResult>
   Returns: { success, permitId, action, clusterId, expiresAt, message }
 
 ${SUB_SEPARATOR}
-7.6 web2.principal
+7.6 web2.transmission
+${SUB_SEPARATOR}
+
+SDK 0.6.0+. Schedule one automatic Web2 ownership transfer.
+The session signs. Blackbox coordinates the nodes. The SDK does not
+confirm, release, execute, poll, or email.
+HTTP 200 with success: false is returned. Read success. Do not throw it
+away and do not retry it.
+
+Signed change string:
+  -1_<secretId>_<sessionAddress>_<timestamp>_transmission_<requestId>_<action>_<payloadDigest>
+requestId is a lowercase UUIDv4, generated when omitted.
+Reuse it only to read the stored result of the same body.
+payload is the compact JSON string that was hashed.
+
+setupTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/setup
+  Shared: session, secretId, blackboxUrl, requestId?, fetch?
+  at_block: recipientPrincipalId, blockNumber
+    payload key order: blockNumber, protocol, recipientPrincipalId
+  on_consent: recipientPrincipalId, consentees, threshold
+    payload key order: consentees, protocol, recipientPrincipalId, threshold
+  on_consent_at_block: recipientPrincipalId, blockNumber, consentees, threshold
+    payload key order: blockNumber, consentees, protocol, recipientPrincipalId, threshold
+  Returns success, transmissionId, changeId, secretId, outcome?, error?
+  outcome "pending" means accepted, not executed.
+
+cancelTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/cancel
+  Owner session. Payload key: transmissionId
+
+approveTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/approve
+  Consentee session. Payload key: transmissionId
+
+withdrawTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/withdraw
+  Consentee session. Payload key: transmissionId
+
+listTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmission
+  Pending transmissions this caller set up.
+
+getTransmission(params): Promise<{ transmission: TransmissionView | null }>
+  GET /web2/transmission?secretId=
+  Requires secretId.
+
+listTransmissionHistory(params): Promise<{ transmissions }>
+  GET /web2/transmission?includeHistory=true
+  Optional secretId. includeHistory is sent only as true.
+
+listConsentTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmissions/consent
+  Items include callerApproved.
+
+listIncomingTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmissions/incoming
+
+getTransmissionUsage(params): Promise<TransmissionUsage>
+  GET /web2/transmission/usage
+  Returns enabled, limits, used, period_start, period_end.
+
+Reads sign -1_<principalId>_<sessionAddress>_<timestamp>.
+Query order: data, signature, includeHistory, secretId.
+Invalid local input throws Web2AuthError and does not call fetch.
+Non-OK HTTP throws BlackboxError.
+While a transmission is pending, a transfer permit for that secret fails.
+Delegate changes stay allowed.
+createClient exposes the same ten methods and fills session, blackboxUrl, and fetch.
+
+${SUB_SEPARATOR}
+7.7 web2.principal
 ${SUB_SEPARATOR}
 
 getByEmail(email, blackboxUrl, options?): Promise<PrincipalByEmailResult>
@@ -1679,7 +1751,7 @@ getByEmail(email, blackboxUrl, options?): Promise<PrincipalByEmailResult>
     );
 
 ${SUB_SEPARATOR}
-7.7 web2.blackbox (payload, files, jobs)
+7.8 web2.blackbox (payload, files, jobs)
 ${SUB_SEPARATOR}
 
 Session-first wrappers around the core blackbox functions.
@@ -1745,7 +1817,7 @@ dataConsumption(params): Promise<DataConsumption>
   Parameters: session, blackboxUrl, readClient
 
 ${SUB_SEPARATOR}
-7.8 web2.createClient
+7.9 web2.createClient
 ${SUB_SEPARATOR}
 
 createClient(config): Web2Client
@@ -1778,6 +1850,9 @@ createClient(config): Web2Client
     - session, blackboxUrl, readClient (readonly)
     - createManagedSession(), useExistingSessionKey(), setSession(), getSessionStatus()
     - createSecret(), listSecrets(), setDelegate(), requestPermit(), getByEmail()
+    - setupTransmission(), cancelTransmission(), approveTransmission(), withdrawTransmission()
+    - listTransmissions(), getTransmission(), listTransmissionHistory()
+    - listConsentTransmissions(), listIncomingTransmissions(), getTransmissionUsage()
     - payload.encryptPayload(), payload.decryptPayload()
     - files.encryptFile(), files.decryptFile(), files.decryptExistingFile()
     - jobs.getStatus(), jobs.pollUntilComplete(), jobs.download(),
@@ -2010,6 +2085,42 @@ interface RequestTransferOrDelegatePermitParams {
 type RequestPermitParams =
   | RequestRotatePermitParams
   | RequestTransferOrDelegatePermitParams;
+
+type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block'
+
+interface TransmissionChangeResult {
+  success: boolean;
+  transmissionId: string;
+  changeId: string;
+  secretId: number;
+  outcome?: 'pending' | 'cancelled'; // present when success is true
+  error?: string;                    // present when success is false
+}
+
+interface TransmissionView {
+  transmissionId: string;
+  secretId: number;
+  ownerPrincipalId: string;
+  recipientPrincipalId: string;
+  protocol: TransmissionProtocol;
+  blockNumber: number | null;
+  consentees: string[];
+  threshold: number | null;
+  action: string;
+  state: string;
+  outcome: 'pending' | 'executed' | 'cancelled' | null;
+  acceptedAt: number | null;
+  createdAt: number;
+  callerApproved?: boolean;
+}
+
+interface TransmissionUsage {
+  enabled: Record<TransmissionProtocol, boolean>;
+  limits: Record<TransmissionProtocol, number>;
+  used: Record<TransmissionProtocol, number>;
+  period_start: number | null;
+  period_end: number | null;
+}
 `;
 }
 

@@ -10,6 +10,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.6.0] - 2026-11-28
+
+### Added
+
+- **`web2.transmission`** — session-signed Web2 secret transmissions. A live owner session can schedule one automatic ownership transfer. A consentee can approve or withdraw. The SDK signs and returns Blackbox’s JSON. It does not confirm, release, execute, poll, or send email.
+  - `setupTransmission()` — `POST /web2/transmission/setup`. Protocols: `at_block`, `on_consent`, `on_consent_at_block`.
+  - `cancelTransmission()` — `POST /web2/transmission/cancel`.
+  - `approveTransmission()` — `POST /web2/transmission/approve`.
+  - `withdrawTransmission()` — `POST /web2/transmission/withdraw`.
+  - `listTransmissions()`, `getTransmission()`, `listTransmissionHistory()`, `listConsentTransmissions()`, `listIncomingTransmissions()`, `getTransmissionUsage()`.
+- **`web2.createClient()`** — the same ten methods, using the stored session and Blackbox URL.
+- **Transmission types** — `TransmissionProtocol`, `TransmissionChangeResult`, `TransmissionView`, `TransmissionUsage`, and the setup, follow-up, and read param types.
+
+### Notes
+
+- Existing Web2 and Web3 calls are unchanged. This is the first release that includes secret transmissions.
+- Change calls sign `-1_<secretId>_<sessionAddress>_<timestamp>_transmission_<requestId>_<action>_<payloadDigest>`. `payload` is the compact JSON string that was hashed. Omit `requestId` to generate a lowercase UUIDv4; reuse it only to read the stored result of that same body.
+- HTTP 200 with `success: false` is returned, not thrown. Read `success` before treating `outcome` as pending. Non-OK responses throw `BlackboxError`. Invalid local input throws `Web2AuthError` and does not call Blackbox.
+- `outcome: "pending"` means Blackbox accepted the change. Execution stays pending until a later read shows `executed` or `cancelled`.
+- While a transmission is pending, a normal transfer permit for that secret fails on Blackbox. Delegate changes stay allowed.
+- Guide: [Web2 Secret Transmissions](/docs/guides/web2/transmissions).
+
+---
+
 ## [0.5.6] - 2026-10-06
 
 ### Added

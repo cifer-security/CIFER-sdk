@@ -1,6 +1,6 @@
 # CIFER SDK - Quantum-Resistant Blockchain Encryption
 
-> **Skill for AI Agents** | Enable quantum-resistant encryption in blockchain applications using the CIFER SDK (v0.5.6).
+> **Skill for AI Agents** | Enable quantum-resistant encryption in blockchain applications using the CIFER SDK (v0.6.0).
 
 ## Overview
 
@@ -12,6 +12,7 @@ CIFER (Cryptographic Infrastructure for Encrypted Records) SDK provides quantum-
 - **Multi-Chain Support**: Automatic chain discovery and configuration
 - **Wallet Agnostic**: Works with any EIP-1193 provider — zero wallet dependencies, bring your own wallet
 - **Web2 Mode**: Email + password registration with session-based auth (no wallet needed)
+- **Secret transmissions**: Schedule one Web2 ownership transfer at a block, on consent, or both. The session signs; Blackbox coordinates the nodes.
 - **File Encryption**: Async job system for large file encryption/decryption
 - **On-Chain Commitments**: Store encrypted data references on-chain with log-based retrieval
 - **Transaction Intents**: Non-custodial pattern - you control transaction execution
@@ -1241,6 +1242,73 @@ const result = await web2.permit.requestPermit({
 
 ---
 
+### web2.transmission Namespace
+
+Schedule one automatic ownership transfer of a Web2 secret. SDK 0.6.0+.
+
+The session signs. Blackbox coordinates five nodes. The SDK does not confirm, release, execute, poll, or email. HTTP 200 with `success: false` is returned. Read `success`. Do not treat a false result as pending.
+
+Signed change string:
+
+`-1_<secretId>_<sessionAddress>_<timestamp>_transmission_<requestId>_<action>_<payloadDigest>`
+
+`requestId` is a lowercase UUIDv4, generated when omitted. Reuse it only to read the stored result of that same body. `payload` is the compact JSON string that was hashed. Setup key order:
+
+- `at_block`: `blockNumber`, `protocol`, `recipientPrincipalId`
+- `on_consent`: `consentees`, `protocol`, `recipientPrincipalId`, `threshold`
+- `on_consent_at_block`: `blockNumber`, `consentees`, `protocol`, `recipientPrincipalId`, `threshold`
+
+```typescript
+const result = await web2.transmission.setupTransmission({
+  session,
+  secretId: 42,
+  protocol: 'at_block',
+  recipientPrincipalId: 'recipient-uuid',
+  blockNumber: 40_000_000,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+
+if (!result.success) {
+  throw new Error(result.error ?? 'transmission setup failed');
+}
+
+await web2.transmission.cancelTransmission({
+  session,
+  secretId: 42,
+  transmissionId: result.transmissionId,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+
+await web2.transmission.approveTransmission({
+  session: consenteeSession,
+  secretId: 42,
+  transmissionId: result.transmissionId,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+
+await web2.transmission.withdrawTransmission({
+  session: consenteeSession,
+  secretId: 42,
+  transmissionId: result.transmissionId,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+
+const pending = await web2.transmission.listTransmissions({ session, blackboxUrl });
+const one = await web2.transmission.getTransmission({ session, secretId: 42, blackboxUrl });
+const history = await web2.transmission.listTransmissionHistory({ session, blackboxUrl });
+const consent = await web2.transmission.listConsentTransmissions({ session, blackboxUrl });
+const incoming = await web2.transmission.listIncomingTransmissions({ session, blackboxUrl });
+const usage = await web2.transmission.getTransmissionUsage({ session, blackboxUrl });
+```
+
+`listTransmissions` is pending setups by this caller. `getTransmission` is `{ transmission: TransmissionView | null }`. History includes executed and cancelled and accepts an optional `secretId`. Consent rows include `callerApproved`. Incoming rows name this caller as recipient. Usage returns `period_start` and `period_end` unchanged.
+
+`outcome: "pending"` means Blackbox accepted the change. A later read shows `executed` or `cancelled`. While a transmission is pending, a transfer permit for that secret fails on Blackbox. Delegate changes stay allowed.
+
+Invalid `secretId`, recipient, consentees, threshold, `requestId`, or empty `transmissionId` throws `Web2AuthError` and does not call fetch. Non-OK HTTP throws `BlackboxError`.
+
+---
+
 ### web2.principal Namespace
 
 Look up principals by email.
@@ -1416,7 +1484,7 @@ await client.getByEmail('colleague@example.com');
 client.setSession(anotherSession); // manually replace stored session
 ```
 
-The `Web2Client` interface provides: `session`, `blackboxUrl`, `readClient`, `createManagedSession()`, `useExistingSessionKey()`, `setSession()`, `getSessionStatus()`, `createSecret()`, `listSecrets()`, `setDelegate()`, `requestPermit()`, `getByEmail()`, `payload.*`, `publicKey.*`, `files.*`, `jobs.*`.
+The `Web2Client` interface provides: `session`, `blackboxUrl`, `readClient`, `createManagedSession()`, `useExistingSessionKey()`, `setSession()`, `getSessionStatus()`, `createSecret()`, `listSecrets()`, `setDelegate()`, `requestPermit()`, `setupTransmission()`, `cancelTransmission()`, `approveTransmission()`, `withdrawTransmission()`, `listTransmissions()`, `getTransmission()`, `listTransmissionHistory()`, `listConsentTransmissions()`, `listIncomingTransmissions()`, `getTransmissionUsage()`, `getByEmail()`, `payload.*`, `publicKey.*`, `files.*`, `jobs.*`.
 
 ---
 
@@ -2047,6 +2115,42 @@ interface RequestPermitParams {
   blackboxUrl: string;
 }
 
+type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block';
+
+interface TransmissionChangeResult {
+  success: boolean;
+  transmissionId: string;
+  changeId: string;
+  secretId: number;
+  outcome?: 'pending' | 'cancelled'; // present when success is true
+  error?: string;                    // present when success is false
+}
+
+interface TransmissionView {
+  transmissionId: string;
+  secretId: number;
+  ownerPrincipalId: string;
+  recipientPrincipalId: string;
+  protocol: TransmissionProtocol;
+  blockNumber: number | null;
+  consentees: string[];
+  threshold: number | null;
+  action: string;
+  state: string;
+  outcome: 'pending' | 'executed' | 'cancelled' | null;
+  acceptedAt: number | null;
+  createdAt: number;
+  callerApproved?: boolean;
+}
+
+interface TransmissionUsage {
+  enabled: Record<TransmissionProtocol, boolean>;
+  limits: Record<TransmissionProtocol, number>;
+  used: Record<TransmissionProtocol, number>;
+  period_start: number | null;
+  period_end: number | null;
+}
+
 interface Web2Client {
   readonly session: Web2Session | null;
   readonly blackboxUrl: string;
@@ -2059,6 +2163,16 @@ interface Web2Client {
   listSecrets(params?): Promise<ListWeb2SecretsResult>;
   setDelegate(params): Promise<SetWeb2DelegateResult>;
   requestPermit(params): Promise<RequestPermitResult>;
+  setupTransmission(params): Promise<TransmissionChangeResult>;
+  cancelTransmission(params): Promise<TransmissionChangeResult>;
+  approveTransmission(params): Promise<TransmissionChangeResult>;
+  withdrawTransmission(params): Promise<TransmissionChangeResult>;
+  listTransmissions(params?): Promise<{ transmissions: TransmissionView[] }>;
+  getTransmission(params): Promise<{ transmission: TransmissionView | null }>;
+  listTransmissionHistory(params?): Promise<{ transmissions: TransmissionView[] }>;
+  listConsentTransmissions(params?): Promise<{ transmissions: TransmissionView[] }>;
+  listIncomingTransmissions(params?): Promise<{ transmissions: TransmissionView[] }>;
+  getTransmissionUsage(params?): Promise<TransmissionUsage>;
   getByEmail(email, blackboxUrl?): Promise<PrincipalByEmailResult>;
   payload: { encryptPayload(params), decryptPayload(params) };
   publicKey: { fetchSecretPublicKey(params), getSecretPublicKey(params) /* deprecated */ };

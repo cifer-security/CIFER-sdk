@@ -54,6 +54,9 @@ export class AuthError extends CiferError {
     constructor(message: string, cause?: Error);
 }
 
+// @public
+const BASE_BLOCK_TIME_SECONDS = 2;
+
 declare namespace blackbox {
     export {
         payload,
@@ -128,6 +131,18 @@ declare namespace blackboxNs {
 
 // @public
 export type BlockNumber = number;
+
+// @public
+function blockNumberAt(params: BlockNumberAtParams): Promise<number>;
+
+// @public
+interface BlockNumberAtParams {
+    blackboxUrl: string;
+    blockTimeSeconds?: number;
+    fetch?: typeof fetch;
+    rpcUrl?: string;
+    unixTimestamp: number;
+}
 
 // @public
 export class BlockStaleError extends AuthError {
@@ -2224,7 +2239,10 @@ declare namespace transmission {
         listTransmissionHistory,
         listConsentTransmissions,
         listIncomingTransmissions,
-        getTransmissionUsage
+        getTransmissionUsage,
+        BASE_BLOCK_TIME_SECONDS,
+        blockNumberAt,
+        BlockNumberAtParams
     }
 }
 

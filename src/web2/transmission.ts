@@ -1,6 +1,7 @@
 /**
  * @module web2/transmission
  * @description Web2 secret transmissions. The session signs. Blackbox coordinates the nodes.
+ * `blockNumberAt` estimates a future Base block from a unix time for setup.
  */
 
 import { sha256 } from '@noble/hashes/sha256';
@@ -353,3 +354,9 @@ export async function getTransmissionUsage(params: TransmissionReadParams): Prom
     '/web2/transmission/usage',
   );
 }
+
+export {
+  BASE_BLOCK_TIME_SECONDS,
+  blockNumberAt,
+  type BlockNumberAtParams,
+} from './base-block.js';

@@ -16,7 +16,7 @@ import { Web2Provider } from "@/lib/web2-context"
 export const metadata: Metadata = {
   title: "CIFER Web2 Integration — SDK Example",
   description:
-    "Example Next.js app demonstrating how to use the CIFER SDK Web2 functions: email registration, session management, secrets, delegates, permits, and encryption/decryption.",
+    "Example Next.js app demonstrating how to use the CIFER SDK Web2 functions: email registration, session management, secrets, delegates, permits, transmissions, and encryption/decryption.",
 }
 
 // ------------------------------------------------------------------

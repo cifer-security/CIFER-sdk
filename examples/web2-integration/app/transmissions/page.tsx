@@ -4,7 +4,8 @@
  *
  * Demonstrates web2.transmission with the current session:
  *
- *   1. Setup — at_block, on_consent, or on_consent_at_block
+ *   1. Setup — at_block, on_consent, or on_consent_at_block.
+ *      Block protocols can fill blockNumber from web2.transmission.blockNumberAt.
  *   2. Act — cancel, approve, or withdraw
  *   3. Reads — pending, one secret, history, consent, incoming
  *   4. Usage — protocol enablement, limits, and the current cycle
@@ -119,9 +120,27 @@ function ResultPanel({ error, result }: { error: string; result: unknown }) {
   )
 }
 
+function toDatetimeLocal(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0")
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function unixSecondsFromLocal(value: string): number | null {
+  if (!value) return null
+  const ms = new Date(value).getTime()
+  if (!Number.isFinite(ms)) return null
+  return Math.floor(ms / 1000)
+}
+
 function setupSnippet(protocol: TransmissionProtocol): string {
+  const estimate = `const blockNumber = await web2.transmission.blockNumberAt({
+  unixTimestamp, // seconds
+  blackboxUrl,
+})
+
+`
   if (protocol === "at_block") {
-    return `await web2.transmission.setupTransmission({
+    return `${estimate}await web2.transmission.setupTransmission({
   session,
   secretId,
   protocol: 'at_block',
@@ -141,7 +160,7 @@ function setupSnippet(protocol: TransmissionProtocol): string {
   blackboxUrl,
 })`
   }
-  return `await web2.transmission.setupTransmission({
+  return `${estimate}await web2.transmission.setupTransmission({
   session,
   secretId,
   protocol: 'on_consent_at_block',
@@ -161,6 +180,8 @@ export default function TransmissionsPage() {
   const [setupSecretId, setSetupSecretId] = useState("")
   const [recipientPrincipalId, setRecipientPrincipalId] = useState("")
   const [blockNumber, setBlockNumber] = useState("")
+  const [runAt, setRunAt] = useState("")
+  const [estimateLoading, setEstimateLoading] = useState(false)
   const [consentees, setConsentees] = useState("")
   const [threshold, setThreshold] = useState("")
   const [requestId, setRequestId] = useState("")
@@ -199,6 +220,34 @@ export default function TransmissionsPage() {
     setActTransmissionId(id)
     setActSecretId(secretId)
   }, [])
+
+  const estimateBlock = useCallback(
+    async (value: string) => {
+      const unixTimestamp = unixSecondsFromLocal(value)
+      if (unixTimestamp === null) {
+        setSetupError("Pick a time to estimate the Base block")
+        return
+      }
+      try {
+        setEstimateLoading(true)
+        setSetupError("")
+        log(`Estimating Base block for unix ${unixTimestamp}...`)
+        const estimated = await web2.transmission.blockNumberAt({
+          unixTimestamp,
+          blackboxUrl,
+        })
+        setBlockNumber(String(estimated))
+        log(`  blockNumber: ${estimated}`)
+      } catch (err) {
+        const message = thrownMessage(err)
+        setSetupError(message)
+        log(`ERROR: ${message}`)
+      } finally {
+        setEstimateLoading(false)
+      }
+    },
+    [blackboxUrl, log],
+  )
 
   const handleSetup = useCallback(async () => {
     const current = sessionRef.current
@@ -441,13 +490,57 @@ export default function TransmissionsPage() {
                       mono
                     />
                     {needsBlock && (
-                      <Field
-                        label="Block number"
-                        type="number"
-                        value={blockNumber}
-                        onChange={setBlockNumber}
-                        placeholder="e.g. 40000000"
-                      />
+                      <>
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-500 mb-1">
+                            Run at
+                          </label>
+                          <input
+                            type="datetime-local"
+                            value={runAt}
+                            onChange={(event) => setRunAt(event.target.value)}
+                            className={fieldClass}
+                          />
+                          <p className="text-xs text-zinc-600 mt-1 font-mono">
+                            {unixSecondsFromLocal(runAt) === null
+                              ? "unixTimestamp in seconds"
+                              : `unixTimestamp: ${unixSecondsFromLocal(runAt)}`}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => estimateBlock(runAt)}
+                            disabled={estimateLoading || unixSecondsFromLocal(runAt) === null}
+                          >
+                            {estimateLoading ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin" /> Estimating...
+                              </>
+                            ) : (
+                              "Estimate block"
+                            )}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              const next = toDatetimeLocal(new Date(Date.now() + 60 * 60 * 1000))
+                              setRunAt(next)
+                              void estimateBlock(next)
+                            }}
+                            disabled={estimateLoading}
+                          >
+                            1 hour from now
+                          </Button>
+                        </div>
+                        <Field
+                          label="Block number"
+                          type="number"
+                          value={blockNumber}
+                          onChange={setBlockNumber}
+                          placeholder="filled by blockNumberAt"
+                        />
+                      </>
                     )}
                     {needsConsent && (
                       <>

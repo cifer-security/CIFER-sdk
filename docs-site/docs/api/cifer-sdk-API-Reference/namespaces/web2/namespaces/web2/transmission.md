@@ -8,7 +8,7 @@
 
 ## Description
 
-Web2 secret transmissions. The session signs. Blackbox coordinates the nodes.
+Web2 secret transmissions. The session signs. Blackbox coordinates the nodes. `blockNumberAt` estimates a future Base block from a unix time for setup.
 
 ## Functions
 
@@ -217,3 +217,31 @@ Enabled protocols, limits, used counts, and the current cycle bounds.
 #### Returns
 
 `Promise`\<[`TransmissionUsage`](../../../../../index.md#transmissionusage)\>
+
+***
+
+### blockNumberAt()
+
+> **blockNumberAt**(`params`): `Promise`\<`number`\>
+
+Defined in: [web2/base-block.ts:92](https://github.com/cifer-security/CIFER-sdk/blob/f7ce96b/src/web2/base-block.ts#L92)
+
+Estimate the Base block number for a unix time.
+
+Reads Blackbox `GET /healthz`. While Base (chain id 8453) reports `isWsLive`, the current block is `chainStatus["8453"].lastKnownBlockNumber` and the clock is `serverTime`. The helper steps forward by `BASE_BLOCK_TIME_SECONDS` and returns the first block whose estimated time is at or after `unixTimestamp`.
+
+When `isWsLive` is false, it reads the block number from JSON-RPC instead. The clock stays `serverTime`. The default RPC URL is the Base entry in `configurations.chains`. A caller-supplied `rpcUrl` is used only in that fallback, and only after `eth_chainId` confirms Base mainnet.
+
+#### Parameters
+
+##### params
+
+`BlockNumberAtParams`
+
+Unix time in seconds and a Blackbox URL.
+
+#### Returns
+
+`Promise`\<`number`\>
+
+A block number strictly after the current Base head.

@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`web2.transmission.blockNumberAt()`** — turn a unix time in seconds into a future Base block for `at_block` and `on_consent_at_block`. Reads `serverTime` and chain 8453 `lastKnownBlockNumber` from Blackbox `GET /healthz`. Calls Base only when `isWsLive` is false, using the Base `rpcUrl` from `configurations.chains` unless the caller passes one. A caller RPC URL must report chain id 8453.
+
 ---
 
 ## [0.6.0] - 2026-11-28

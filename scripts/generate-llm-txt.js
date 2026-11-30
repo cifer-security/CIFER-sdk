@@ -1680,6 +1680,16 @@ requestId is a lowercase UUIDv4, generated when omitted.
 Reuse it only to read the stored result of the same body.
 payload is the compact JSON string that was hashed.
 
+blockNumberAt(params): Promise<number>
+  Estimate the Base block for a unix time in seconds.
+  GET /healthz for serverTime (ms) and chainStatus["8453"].
+  While isWsLive, head is lastKnownBlockNumber. No Base RPC.
+  When isWsLive is false, eth_blockNumber on configurations.chains
+  rpcUrl for chain 8453, unless params.rpcUrl is set.
+  A caller rpcUrl is used only after eth_chainId returns 8453.
+  Result is head + ceil((unixSeconds - serverSeconds) / 2).
+  Throws Web2AuthError when the time is not after the Blackbox clock.
+
 setupTransmission(params): Promise<TransmissionChangeResult>
   POST /web2/transmission/setup
   Shared: session, secretId, blackboxUrl, requestId?, fetch?

@@ -27,9 +27,26 @@ There is no email confirmation. A live owner session is enough to set a transmis
 | `on_consent` | At least `threshold` consentees have a confirmed approval | `recipientPrincipalId`, `consentees`, `threshold` |
 | `on_consent_at_block` | Both of the above | `recipientPrincipalId`, `blockNumber`, `consentees`, `threshold` |
 
-`consentees` is 1 to 15 distinct principal ids, in the order you pass them. `threshold` is an integer from 1 through that count. The owner cannot be the recipient or a consentee. The SDK does not know the confirmed Base height, so a block that is not in the future is still sent. Blackbox rejects it.
+`consentees` is 1 to 15 distinct principal ids, in the order you pass them. `threshold` is an integer from 1 through that count. The owner cannot be the recipient or a consentee. `setupTransmission` sends the `blockNumber` you pass. Blackbox rejects a block that is not ahead of the confirmed Base height. Use `blockNumberAt` to derive that number from a unix time.
 
-There is no update call. To change a pending transmission, cancel it and set it up again.
+There is no update call. To change a pending transmission, cancel it and set it up again. `blockNumber` in the setup calls below is the value returned by `blockNumberAt`.
+
+## Choose a block
+
+`at_block` and `on_consent_at_block` take a future Base block. `web2.transmission.blockNumberAt()` turns a unix time in seconds into that block.
+
+It calls Blackbox `GET /healthz` on every estimate. While chain 8453 reports `isWsLive`, the head is `chainStatus["8453"].lastKnownBlockNumber` and the clock is `serverTime` (milliseconds). The helper floors that clock to seconds, steps forward at 2 seconds per block, and rounds up, so the transmission is not due early.
+
+```typescript
+const blockNumber = await web2.transmission.blockNumberAt({
+  unixTimestamp: Math.floor(Date.now() / 1000) + 3600,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+```
+
+Pass seconds, not `Date.now()`. Pass `blackboxUrl`. When `isWsLive` is false, the helper reads the head with `eth_blockNumber` and keeps `serverTime` as the clock. The default RPC URL is the Base `rpcUrl` in `configurations.chains`. Pass `rpcUrl` only to override that fallback. The helper uses the URL after `eth_chainId` returns 8453.
+
+A time that is not after the Blackbox clock throws `Web2AuthError`. A failed `/healthz` throws `DiscoveryError`. A failed Base RPC throws `ConfigError`.
 
 ## Set one up
 
@@ -41,7 +58,7 @@ const atBlock = await web2.transmission.setupTransmission({
   secretId: 42,
   protocol: 'at_block',
   recipientPrincipalId: 'recipient-uuid',
-  blockNumber: 40_000_000,
+  blockNumber,
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
@@ -74,7 +91,7 @@ const result = await client.setupTransmission({
   secretId: 42,
   protocol: 'on_consent_at_block',
   recipientPrincipalId: 'recipient-uuid',
-  blockNumber: 40_000_000,
+  blockNumber,
   consentees: ['consentee-a'],
   threshold: 1,
 });
@@ -187,6 +204,7 @@ Local checks throw `Web2AuthError` before any request:
 - `secretId` must be a positive safe integer. `0`, negatives, leading zeros, and values above `Number.MAX_SAFE_INTEGER` are rejected.
 - `recipientPrincipalId` must match `/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/` and must not be the owner.
 - `blockNumber` must be a non-negative safe integer.
+- `blockNumberAt` requires `unixTimestamp` as a unix time in seconds. Milliseconds and non-integers throw `Web2AuthError`. A time that is not after the Blackbox clock throws `Web2AuthError`.
 - `consentees` must be 1 to 15 distinct principal ids, none equal to the owner.
 - `threshold` must be an integer from 1 through the consentee count.
 - `requestId`, when passed, must be a lowercase UUIDv4.

@@ -9,6 +9,7 @@ import type {
   RequestPermitParams,
   RequestPermitResult,
 } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { Web2AuthError, BlackboxError } from '../internal/errors/index.js';
 
@@ -113,7 +114,7 @@ function canonicalSecretId(secretId: number | bigint): string {
 export async function requestPermit(
   params: RequestPermitParams
 ): Promise<RequestPermitResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const baseUrl = normalizeUrl(params.blackboxUrl);
   const requestId = resolveRequestId(params.requestId);
   const { payloadStr, payloadDigest } = canonicalizePermitPayload(params.payload);

@@ -4,6 +4,7 @@
  */
 
 import type { PrincipalByEmailResult } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { Web2AuthError } from '../internal/errors/index.js';
 
 // ============================================================================
@@ -40,7 +41,7 @@ export async function getByEmail(
   blackboxUrl: string,
   options?: { fetch?: typeof fetch }
 ): Promise<PrincipalByEmailResult> {
-  const fetchFn = options?.fetch ?? fetch;
+  const fetchFn = withApplicationKey(options?.fetch ?? fetch);
   const url = `${normalizeUrl(blackboxUrl)}/web2/principal/byEmail?email=${encodeURIComponent(email)}`;
 
   const response = await fetchFn(url, {

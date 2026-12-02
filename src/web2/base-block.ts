@@ -4,6 +4,7 @@
  */
 
 import { PRIMARY_CHAIN_ID } from '../types/common.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { ConfigError, DiscoveryError, Web2AuthError } from '../internal/errors/index.js';
 
 /**
@@ -99,7 +100,7 @@ export async function blockNumberAt(params: BlockNumberAtParams): Promise<number
     throw new ConfigError('blackboxUrl is required');
   }
 
-  const fetchFn = params.fetch ?? globalThis.fetch.bind(globalThis);
+  const fetchFn = withApplicationKey(params.fetch ?? globalThis.fetch.bind(globalThis));
   const healthz = await fetchHealthz(fetchFn, params.blackboxUrl);
   const nowSeconds = serverTimeSeconds(healthz.serverTime);
   const status = healthz.chainStatus?.[String(PRIMARY_CHAIN_ID)];

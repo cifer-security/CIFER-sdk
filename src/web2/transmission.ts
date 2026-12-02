@@ -18,6 +18,7 @@ import type {
   TransmissionUsage,
   Web2Session,
 } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { BlackboxError, Web2AuthError } from '../internal/errors/index.js';
 
@@ -159,7 +160,7 @@ async function postChange(args: {
   const dataString = `${WEB2_CHAIN_ID}_${secretIdPart}_${sessionAddress}_${timestamp}_transmission_${requestId}_${args.action}_${payloadDigest}`;
   const signed = await signDataString(dataString, args.session.signer);
   const endpoint = `/web2/transmission/${args.action}`;
-  const fetchFn = args.fetch ?? fetch;
+  const fetchFn = withApplicationKey(args.fetch ?? fetch);
   const response = await fetchFn(`${normalizeUrl(args.blackboxUrl)}${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -260,7 +261,7 @@ async function signedRead(params: TransmissionReadParams): Promise<{
   const signed = await signDataString(dataString, params.session.signer);
   return {
     base: normalizeUrl(params.blackboxUrl),
-    fetchFn: params.fetch ?? fetch,
+    fetchFn: withApplicationKey(params.fetch ?? fetch),
     data: signed.data,
     signature: signed.signature,
   };

@@ -11,6 +11,7 @@ import type { SignerAdapter, ReadClient } from '../types/adapters.js';
 import { buildFileOperationDataString } from '../internal/auth/data-string.js';
 import { withBlockFreshRetry } from '../internal/auth/block-freshness.js';
 import { signDataString } from '../internal/auth/signer.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import {
   EncryptionError,
   DecryptionError,
@@ -95,7 +96,7 @@ export async function encryptFile(
     readClient,
     blackboxUrl,
   } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   const secretIdBigInt = BigInt(secretId);
 
@@ -198,7 +199,7 @@ export async function decryptFile(
     readClient,
     blackboxUrl,
   } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   const secretIdBigInt = BigInt(secretId);
 
@@ -317,7 +318,7 @@ export async function decryptExistingFile(
     readClient,
     blackboxUrl,
   } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   const secretIdBigInt = BigInt(secretId);
 

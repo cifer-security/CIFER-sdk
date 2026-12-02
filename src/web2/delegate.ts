@@ -8,6 +8,7 @@ import type {
   SetWeb2DelegateParams,
   SetWeb2DelegateResult,
 } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { BlackboxError } from '../internal/errors/index.js';
 
@@ -54,7 +55,7 @@ export async function setDelegate(
   params: SetWeb2DelegateParams
 ): Promise<SetWeb2DelegateResult> {
   const { session, secretId, delegatePrincipalId, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   await session.ensureValid();
 

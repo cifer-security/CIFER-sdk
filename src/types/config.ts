@@ -131,6 +131,15 @@ export interface CiferSdkConfig {
   blackboxUrl?: string;
 
   /**
+   * Public application key for the organization making Blackbox calls.
+   *
+   * @remarks
+   * When set, Blackbox requests send it as `x-application-key`.
+   * When omitted, those requests send no application header.
+   */
+  applicationKey?: string;
+
+  /**
    * Default signer adapter to use for signing operations.
    *
    * @remarks

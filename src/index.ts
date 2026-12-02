@@ -220,6 +220,7 @@ import type { SignerAdapter, ReadClient } from './types/adapters.js';
 import { discover, resolveChain } from './internal/config/index.js';
 import { RpcReadClient, createReadClientFromDiscovery } from './internal/adapters/index.js';
 import { ConfigError } from './internal/errors/index.js';
+import { configureApplicationKey, withApplicationKey } from './internal/applicationKey.js';
 
 import * as keyManagementNs from './keyManagement/index.js';
 import * as blackboxNs from './blackbox/index.js';
@@ -366,7 +367,8 @@ export interface CiferSdk {
  * @public
  */
 export async function createCiferSdk(config: CiferSdkConfig): Promise<CiferSdk> {
-  const fetchFn = config.fetch ?? globalThis.fetch.bind(globalThis);
+  configureApplicationKey({ applicationKey: config.applicationKey, blackboxUrl: config.blackboxUrl });
+  const fetchFn = withApplicationKey(config.fetch ?? globalThis.fetch.bind(globalThis));
   const log = config.logger ?? (() => {});
 
   let discovery: DiscoveryResult | null = null;
@@ -486,6 +488,7 @@ export function createCiferSdkSync(
     readClient: ReadClient;
   }
 ): CiferSdk {
+  configureApplicationKey({ applicationKey: config.applicationKey, blackboxUrl: config.blackboxUrl });
   const sdk: CiferSdk = {
     keyManagement: keyManagementNs,
     blackbox: blackboxNs,

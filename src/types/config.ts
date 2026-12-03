@@ -100,6 +100,7 @@ export interface DiscoveryResult {
  * ```typescript
  * const sdk = await createCiferSdk({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  * });
  * ```
  *
@@ -107,6 +108,7 @@ export interface DiscoveryResult {
  * ```typescript
  * const sdk = await createCiferSdk({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  *   chainOverrides: {
  *     752025: {
  *       rpcUrl: 'https://my-private-rpc.example.com',
@@ -134,8 +136,14 @@ export interface CiferSdkConfig {
    * Public application key for the organization making Blackbox calls.
    *
    * @remarks
-   * When set, Blackbox requests send it as `x-application-key`.
-   * When omitted, those requests send no application header.
+   * Pass your organization's key to `createCiferSdk` or `createCiferSdkSync`
+   * before any Blackbox call. The SDK keeps it for the process and sends
+   * `x-application-key` on later Blackbox requests, including discovery.
+   * Chain RPC calls do not send it.
+   *
+   * When omitted or blank, those requests send no application header and
+   * Blackbox attributes them to the `cifer-hub` organization. A key Blackbox
+   * does not recognize is rejected.
    */
   applicationKey?: string;
 

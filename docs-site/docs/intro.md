@@ -54,6 +54,8 @@ Best for **server-side apps, backends, and traditional web apps** that don't use
 
 Both modes use the **same quantum-resistant encryption pipeline** (ML-KEM-768 + AES-GCM) under the hood. The only difference is how users authenticate and how secrets are managed.
 
+Pass your organization's application key when you create the SDK instance, in either mode. Blackbox uses that key to attribute the calls. See [Organizations](/docs/getting-started/organizations).
+
 ## Architecture Overview
 
 ```mermaid
@@ -95,6 +97,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 const signer = new Eip1193SignerAdapter(window.ethereum);
 
@@ -115,6 +118,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create a client — stores session & defaults automatically
@@ -139,6 +143,7 @@ const encrypted = await client.payload.encryptPayload({
 ## Next Steps
 
 - [Installation](/docs/getting-started/installation) - Add the SDK to your project
+- [Organizations](/docs/getting-started/organizations) - Pass your application key when you create the SDK instance
 - [Quick Start (Web3)](/docs/getting-started/quick-start) - Get up and running with wallet-based encryption
 - [Quick Start (Web2)](/docs/getting-started/quick-start-web2) - Get up and running with email + password
 - [Core Concepts](/docs/getting-started/concepts) - Understand secrets, delegation, and encryption

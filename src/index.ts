@@ -21,6 +21,7 @@
  * // Create the SDK instance with auto-discovery
  * const sdk = await createCiferSdk({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  * });
  *
  * // Connect any EIP-1193 wallet
@@ -348,6 +349,7 @@ export interface CiferSdk {
  * ```typescript
  * const sdk = await createCiferSdk({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  * });
  * ```
  *
@@ -355,6 +357,7 @@ export interface CiferSdk {
  * ```typescript
  * const sdk = await createCiferSdk({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  *   signer: new Eip1193SignerAdapter(window.ethereum),
  *   chainOverrides: {
  *     752025: {
@@ -471,6 +474,7 @@ export async function createCiferSdk(config: CiferSdkConfig): Promise<CiferSdk> 
  * ```typescript
  * const sdk = createCiferSdkSync({
  *   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+ *   applicationKey: 'ck_your_organization_key',
  *   readClient: myReadClient,
  *   chainOverrides: {
  *     752025: {

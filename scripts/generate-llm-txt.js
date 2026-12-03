@@ -147,6 +147,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // 2. Connect wallet (browser)
@@ -322,8 +323,15 @@ ${SUB_SEPARATOR}
 5.1 WITH DISCOVERY (Recommended)
 ${SUB_SEPARATOR}
 
+Pass your organization's public application key when you create the instance.
+The SDK keeps it for the process and sends x-application-key on later Blackbox
+calls, including discovery. Chain RPC calls do not send it. Omit it only when
+the calls should be attributed to the default organization, cifer-hub. A key
+Blackbox does not recognize is rejected with HTTP 400.
+
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Get supported chains
@@ -359,6 +367,7 @@ ${SUB_SEPARATOR}
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   chainOverrides: {
     8453: {
       rpcUrl: 'https://my-private-rpc.example.com',
@@ -381,6 +390,7 @@ const readClient = new RpcReadClient({
 
 const sdk = createCiferSdkSync({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient,
   chainOverrides: {
     8453: {
@@ -1999,6 +2009,7 @@ interface FlowResult<T> {
 
 interface CiferSdkConfig {
   blackboxUrl?: string;
+  applicationKey?: string; // organization public key; sent as x-application-key
   signer?: SignerAdapter;
   readClient?: ReadClient;
   chainOverrides?: Record<ChainId, Partial<ChainConfig>>;
@@ -2278,6 +2289,7 @@ async function encryptDecryptExample() {
   // Initialize
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2319,6 +2331,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows } from 'cifer-sdk';
 async function createSecretExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2372,6 +2385,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows, commitments } from 'cifer-
 async function onChainExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2420,6 +2434,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 async function fileEncryptionExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2483,6 +2498,7 @@ async function serverSideExample() {
   // Initialize SDK
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
     readClient,
   });
   
@@ -2521,7 +2537,7 @@ async function web2Example() {
   const blackboxUrl = 'https://blackbox.cifersecurity.com:3010';
 
   // Initialize SDK (for readClient)
-  const sdk = await createCiferSdk({ blackboxUrl });
+  const sdk = await createCiferSdk({ blackboxUrl, applicationKey: 'ck_your_organization_key' });
 
   // --- Ed25519 key setup ---
   const privateKey = ed.utils.randomPrivateKey();
@@ -2593,6 +2609,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 async function web2ClientExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
 
   const client = web2.createClient({

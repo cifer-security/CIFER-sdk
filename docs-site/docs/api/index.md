@@ -1,8 +1,8 @@
-**cifer-sdk API Reference v0.6.0**
+**cifer-sdk API Reference v0.6.1**
 
 ***
 
-# cifer-sdk API Reference v0.6.0
+# cifer-sdk API Reference v0.6.1
 
 CIFER SDK - Cryptographic Infrastructure for Encrypted Records.
 
@@ -27,6 +27,7 @@ import { createCiferSdk, Eip1193SignerAdapter } from 'cifer-sdk';
 // Create the SDK instance with auto-discovery
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Connect any EIP-1193 wallet
@@ -4621,12 +4622,14 @@ The SDK can be configured in several ways:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 ```
 
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   chainOverrides: {
     752025: {
       rpcUrl: 'https://my-private-rpc.example.com',
@@ -4652,6 +4655,25 @@ endpoint to fetch chain configurations automatically.
 
 If not provided, the SDK will require explicit chain configs
 via `chainOverrides` for all operations.
+
+##### applicationKey?
+
+> `optional` **applicationKey**: `string`
+
+Defined in: [types/config.ts:148](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/types/config.ts#L148)
+
+Public application key for the organization making Blackbox calls.
+
+###### Remarks
+
+Pass your organization's key to `createCiferSdk` or `createCiferSdkSync`
+before any Blackbox call. The SDK keeps it for the process and sends
+`x-application-key` on later Blackbox requests, including discovery.
+Chain RPC calls do not send it.
+
+When omitted or blank, those requests send no application header and
+Blackbox attributes them to the `cifer-hub` organization. A key Blackbox
+does not recognize is rejected.
 
 ##### signer?
 
@@ -8551,12 +8573,14 @@ A promise resolving to the configured SDK instance
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 ```
 
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   signer: new Eip1193SignerAdapter(window.ethereum),
   chainOverrides: {
     752025: {
@@ -8602,6 +8626,7 @@ The configured SDK instance
 ```typescript
 const sdk = createCiferSdkSync({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient: myReadClient,
   chainOverrides: {
     752025: {

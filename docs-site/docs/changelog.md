@@ -14,8 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+---
+
+## [0.6.1] - 2026-12-03
+
 ### Added
 
+- **`applicationKey` on `createCiferSdk` and `createCiferSdkSync`** — pass your organization's public application key when you create the SDK instance. Later Blackbox calls send it as `x-application-key`. Omitting it sends no header, and Blackbox attributes those calls to `cifer-hub`. Guide: [Organizations](/docs/getting-started/organizations).
 - **`web2.transmission.blockNumberAt()`** — turn a unix time in seconds into a future Base block for `at_block` and `on_consent_at_block`. Reads `serverTime` and chain 8453 `lastKnownBlockNumber` from Blackbox `GET /healthz`. Calls Base only when `isWsLive` is false, using the Base `rpcUrl` from `configurations.chains` unless the caller passes one. A caller RPC URL must report chain id 8453.
 
 ---

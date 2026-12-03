@@ -263,6 +263,7 @@ The SDK can automatically fetch chain configuration:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Configuration is auto-discovered from /healthz
@@ -277,6 +278,8 @@ For offline or private deployments:
 
 ```typescript
 const sdk = createCiferSdkSync({
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient: myReadClient,
   chainOverrides: {
     8453: {
@@ -298,6 +301,7 @@ To see progress messages during SDK operations, pass a `logger` function:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   logger: console.log, // Enable debug output
 });
 ```

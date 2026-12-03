@@ -22,6 +22,7 @@ import { createCiferSdk, Eip1193SignerAdapter } from 'cifer-sdk';
 // Create SDK with auto-discovery
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Connect your wallet
@@ -31,6 +32,8 @@ const address = await signer.getAddress();
 console.log('Connected:', address);
 console.log('Supported chains:', sdk.getSupportedChainIds());
 ```
+
+`applicationKey` is your organization's public key. Blackbox uses it to attribute the calls from this instance. See [Organizations](/docs/getting-started/organizations).
 
 ## 2. Create a Secret
 
@@ -163,6 +166,7 @@ async function main() {
   // 1. Initialize
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   

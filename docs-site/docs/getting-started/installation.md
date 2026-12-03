@@ -97,6 +97,7 @@ import { createCiferSdk } from 'cifer-sdk';
 async function verify() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   
   console.log('Supported chains:', sdk.getSupportedChainIds());

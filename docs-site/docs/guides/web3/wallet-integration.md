@@ -32,6 +32,7 @@ import { createCiferSdk, Eip1193SignerAdapter } from 'cifer-sdk';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Check if MetaMask is installed
@@ -89,6 +90,7 @@ import { EthereumProvider } from '@walletconnect/ethereum-provider';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create WalletConnect provider
@@ -141,6 +143,7 @@ import { createWallet, injectedProvider } from 'thirdweb/wallets';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create Thirdweb client
@@ -232,6 +235,7 @@ import type { SignerAdapter } from 'cifer-sdk';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create ethers wallet from private key
@@ -265,6 +269,7 @@ import type { SignerAdapter } from 'cifer-sdk';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create account from private key
@@ -297,6 +302,7 @@ import type { SignerAdapter } from 'cifer-sdk';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 const privateKeyHex = process.env.PRIVATE_KEY!.replace('0x', '');
@@ -377,6 +383,7 @@ function EncryptButton() {
   const handleEncrypt = async () => {
     const sdk = await createCiferSdk({
       blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+      applicationKey: 'ck_your_organization_key',
     });
     
     const signer = await getSigner();
@@ -418,6 +425,7 @@ import { CoinbaseWalletSDK } from '@coinbase/wallet-sdk';
 // Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create Coinbase Wallet SDK

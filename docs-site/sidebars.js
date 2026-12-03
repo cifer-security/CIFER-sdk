@@ -27,6 +27,7 @@ const sidebars = {
       collapsed: false,
       items: [
         'getting-started/installation',
+        'getting-started/organizations',
         'getting-started/quick-start',
         'getting-started/quick-start-web2',
         'getting-started/concepts',

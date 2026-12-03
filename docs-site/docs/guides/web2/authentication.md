@@ -57,7 +57,7 @@ The `web2.createClient()` factory creates a client that stores your `session`, `
 ```typescript
 import { createCiferSdk, web2 } from 'cifer-sdk';
 
-const sdk = await createCiferSdk({ blackboxUrl: 'https://blackbox.cifersecurity.com:3010' });
+const sdk = await createCiferSdk({ blackboxUrl: 'https://blackbox.cifersecurity.com:3010', applicationKey: 'ck_your_organization_key' });
 
 // Create a client with stored defaults
 const client = web2.createClient({

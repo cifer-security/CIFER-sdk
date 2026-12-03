@@ -14,7 +14,7 @@ Fetch ML-KEM public keys from the blackbox local store
 
 ### GetSecretPublicKeyParams
 
-Defined in: [blackbox/publicKey.ts:16](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L16)
+Defined in: [blackbox/publicKey.ts:17](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L17)
 
 Parameters for fetching a secret's public key
 
@@ -24,7 +24,7 @@ Parameters for fetching a secret's public key
 
 > **chainId**: `number`
 
-Defined in: [blackbox/publicKey.ts:18](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L18)
+Defined in: [blackbox/publicKey.ts:19](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L19)
 
 Chain ID where the secret exists
 
@@ -32,7 +32,7 @@ Chain ID where the secret exists
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/publicKey.ts:20](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L20)
+Defined in: [blackbox/publicKey.ts:21](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L21)
 
 Secret ID to fetch
 
@@ -40,7 +40,7 @@ Secret ID to fetch
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/publicKey.ts:22](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L22)
+Defined in: [blackbox/publicKey.ts:23](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L23)
 
 Signer for authentication
 
@@ -48,7 +48,7 @@ Signer for authentication
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/publicKey.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L24)
+Defined in: [blackbox/publicKey.ts:25](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L25)
 
 Read client for fetching block numbers
 
@@ -56,7 +56,7 @@ Read client for fetching block numbers
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/publicKey.ts:26](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L26)
+Defined in: [blackbox/publicKey.ts:27](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L27)
 
 Blackbox URL
 
@@ -64,7 +64,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/publicKey.ts:28](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L28)
+Defined in: [blackbox/publicKey.ts:29](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L29)
 
 Custom fetch implementation
 
@@ -74,7 +74,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -88,7 +88,7 @@ Custom fetch implementation
 
 ### FetchSecretPublicKeyParams
 
-Defined in: [blackbox/publicKey.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L34)
+Defined in: [blackbox/publicKey.ts:35](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L35)
 
 Parameters for unsigned public key fetch
 
@@ -98,7 +98,7 @@ Parameters for unsigned public key fetch
 
 > **chainId**: `number`
 
-Defined in: [blackbox/publicKey.ts:36](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L36)
+Defined in: [blackbox/publicKey.ts:37](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L37)
 
 Chain ID where the secret exists (`-1` for Web2)
 
@@ -106,7 +106,7 @@ Chain ID where the secret exists (`-1` for Web2)
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/publicKey.ts:38](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L38)
+Defined in: [blackbox/publicKey.ts:39](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L39)
 
 Secret ID to fetch
 
@@ -114,7 +114,7 @@ Secret ID to fetch
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/publicKey.ts:40](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L40)
+Defined in: [blackbox/publicKey.ts:41](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L41)
 
 Blackbox URL
 
@@ -122,7 +122,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/publicKey.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L42)
+Defined in: [blackbox/publicKey.ts:43](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L43)
 
 Custom fetch implementation
 
@@ -132,7 +132,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -146,7 +146,7 @@ Custom fetch implementation
 
 ### GetSecretPublicKeyResult
 
-Defined in: [blackbox/publicKey.ts:48](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L48)
+Defined in: [blackbox/publicKey.ts:49](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L49)
 
 Result of fetching a secret's public key
 
@@ -156,7 +156,7 @@ Result of fetching a secret's public key
 
 > **chainId**: `number`
 
-Defined in: [blackbox/publicKey.ts:50](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L50)
+Defined in: [blackbox/publicKey.ts:51](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L51)
 
 Chain ID
 
@@ -164,7 +164,7 @@ Chain ID
 
 > **secretId**: `number`
 
-Defined in: [blackbox/publicKey.ts:52](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L52)
+Defined in: [blackbox/publicKey.ts:53](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L53)
 
 Secret ID
 
@@ -172,7 +172,7 @@ Secret ID
 
 > **publicKey**: `string`
 
-Defined in: [blackbox/publicKey.ts:54](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L54)
+Defined in: [blackbox/publicKey.ts:55](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L55)
 
 Base64 ML-KEM-768 public key
 
@@ -182,7 +182,7 @@ Base64 ML-KEM-768 public key
 
 > **fetchSecretPublicKey**(`params`): `Promise`\<[`GetSecretPublicKeyResult`](#getsecretpublickeyresult)\>
 
-Defined in: [blackbox/publicKey.ts:65](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L65)
+Defined in: [blackbox/publicKey.ts:66](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L66)
 
 Fetch a secret's ML-KEM public key via unsigned GET.
 
@@ -208,7 +208,7 @@ Public key and identifiers
 
 > **getSecretPublicKey**(`params`): `Promise`\<[`GetSecretPublicKeyResult`](#getsecretpublickeyresult)\>
 
-Defined in: [blackbox/publicKey.ts:108](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/publicKey.ts#L108)
+Defined in: [blackbox/publicKey.ts:109](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/publicKey.ts#L109)
 
 Fetch a secret's ML-KEM public key from the blackbox API.
 

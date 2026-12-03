@@ -35,7 +35,7 @@ This namespace provides:
 
 ### Web2ClientConfig
 
-Defined in: [web2/client.ts:74](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L74)
+Defined in: [web2/client.ts:74](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L74)
 
 Configuration for creating a Web2 client.
 
@@ -45,7 +45,7 @@ Configuration for creating a Web2 client.
 
 > **blackboxUrl**: `string`
 
-Defined in: [web2/client.ts:76](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L76)
+Defined in: [web2/client.ts:76](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L76)
 
 Blackbox URL (e.g. 'https://blackbox.cifersecurity.com:3010')
 
@@ -53,7 +53,7 @@ Blackbox URL (e.g. 'https://blackbox.cifersecurity.com:3010')
 
 > `optional` **readClient**: [`ReadClient`](../../../index.md#readclient-1)
 
-Defined in: [web2/client.ts:78](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L78)
+Defined in: [web2/client.ts:78](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L78)
 
 Read client for encrypt/decrypt operations (optional, can be passed per-call)
 
@@ -61,7 +61,7 @@ Read client for encrypt/decrypt operations (optional, can be passed per-call)
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [web2/client.ts:80](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L80)
+Defined in: [web2/client.ts:80](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L80)
 
 Custom fetch implementation
 
@@ -71,7 +71,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -85,7 +85,7 @@ Custom fetch implementation
 
 ### Web2Client
 
-Defined in: [web2/client.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L114)
+Defined in: [web2/client.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L114)
 
 Web2 client with auto-stored session and defaults.
 
@@ -119,7 +119,7 @@ const encrypted = await client.payload.encryptPayload({
 
 > `readonly` **session**: [`Web2Session`](../../../index.md#web2session) \| `null`
 
-Defined in: [web2/client.ts:116](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L116)
+Defined in: [web2/client.ts:116](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L116)
 
 The currently stored session (null if no session has been created yet)
 
@@ -127,7 +127,7 @@ The currently stored session (null if no session has been created yet)
 
 > `readonly` **blackboxUrl**: `string`
 
-Defined in: [web2/client.ts:118](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L118)
+Defined in: [web2/client.ts:118](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L118)
 
 The configured blackbox URL
 
@@ -135,7 +135,7 @@ The configured blackbox URL
 
 > `readonly` **readClient**: [`ReadClient`](../../../index.md#readclient-1) \| `undefined`
 
-Defined in: [web2/client.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L120)
+Defined in: [web2/client.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L120)
 
 The configured read client (may be undefined)
 
@@ -143,7 +143,7 @@ The configured read client (may be undefined)
 
 > **payload**: `object`
 
-Defined in: [web2/client.ts:332](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L332)
+Defined in: [web2/client.ts:332](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L332)
 
 ###### encryptPayload()
 
@@ -237,7 +237,7 @@ Decrypt a payload using the stored session.
 
 > **files**: `object`
 
-Defined in: [web2/client.ts:365](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L365)
+Defined in: [web2/client.ts:365](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L365)
 
 ###### encryptFile()
 
@@ -357,7 +357,7 @@ Decrypt an existing file using the stored session.
 
 > **jobs**: `object`
 
-Defined in: [web2/client.ts:407](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L407)
+Defined in: [web2/client.ts:407](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L407)
 
 ###### getStatus()
 
@@ -569,7 +569,7 @@ Get data consumption statistics (session needed).
 
 > **createManagedSession**(`params`): `Promise`\<[`Web2Session`](../../../index.md#web2session)\>
 
-Defined in: [web2/client.ts:134](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L134)
+Defined in: [web2/client.ts:134](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L134)
 
 Create a managed session and store it in the client.
 
@@ -611,7 +611,7 @@ The created Web2Session (also stored internally)
 
 > **useExistingSessionKey**(`params`): [`Web2Session`](../../../index.md#web2session)
 
-Defined in: [web2/client.ts:148](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L148)
+Defined in: [web2/client.ts:148](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L148)
 
 Use an existing session key and store it in the client.
 
@@ -633,7 +633,7 @@ The Web2Session (also stored internally)
 
 > **setSession**(`session`): `void`
 
-Defined in: [web2/client.ts:155](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L155)
+Defined in: [web2/client.ts:155](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L155)
 
 Manually set or replace the stored session.
 
@@ -653,7 +653,7 @@ The session to store
 
 > **getSessionStatus**(`params?`): `Promise`\<[`GetSessionStatusResult`](../../../index.md#getsessionstatusresult)\>
 
-Defined in: [web2/client.ts:163](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L163)
+Defined in: [web2/client.ts:163](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L163)
 
 Check whether the stored session wallet is still active.
 
@@ -684,7 +684,7 @@ Does not list secrets. An inactive session throws BlackboxError.
 
 > **createSecret**(`params?`): `Promise`\<[`CreateWeb2SecretResult`](../../../index.md#createweb2secretresult)\>
 
-Defined in: [web2/client.ts:178](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L178)
+Defined in: [web2/client.ts:178](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L178)
 
 Create a new Web2 secret.
 
@@ -714,7 +714,7 @@ Uses the stored session and blackboxUrl unless overridden.
 
 > **listSecrets**(`params?`): `Promise`\<[`ListWeb2SecretsResult`](../../../index.md#listweb2secretsresult)\>
 
-Defined in: [web2/client.ts:189](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L189)
+Defined in: [web2/client.ts:189](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L189)
 
 List all Web2 secrets for the current principal.
 
@@ -744,7 +744,7 @@ Uses the stored session and blackboxUrl unless overridden.
 
 > **setDelegate**(`params`): `Promise`\<[`SetWeb2DelegateResult`](../../../index.md#setweb2delegateresult)\>
 
-Defined in: [web2/client.ts:204](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L204)
+Defined in: [web2/client.ts:204](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L204)
 
 Set or remove a delegate for a Web2 secret.
 
@@ -782,7 +782,7 @@ Uses the stored session and blackboxUrl unless overridden.
 
 > **requestPermit**(`params`): `Promise`\<[`RequestPermitResult`](../../../index.md#requestpermitresult)\>
 
-Defined in: [web2/client.ts:222](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L222)
+Defined in: [web2/client.ts:222](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L222)
 
 Request a permit (rotate, transfer, or delegate).
 
@@ -803,7 +803,7 @@ For rotate permits, no session is needed (uses email+password).
 
 > **setupTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/client.ts:234](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L234)
+Defined in: [web2/client.ts:234](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L234)
 
 Set up a transmission with the stored session.
 Check `success` on the result. False means the setup did not become pending.
@@ -825,7 +825,7 @@ keeps `blockNumber`, `consentees`, and `threshold` on their own variants.
 
 > **cancelTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/client.ts:247](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L247)
+Defined in: [web2/client.ts:247](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L247)
 
 Cancel a pending transmission with the stored session.
 
@@ -843,7 +843,7 @@ Cancel a pending transmission with the stored session.
 
 > **approveTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/client.ts:256](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L256)
+Defined in: [web2/client.ts:256](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L256)
 
 Approve a consent transmission with the stored session.
 
@@ -861,7 +861,7 @@ Approve a consent transmission with the stored session.
 
 > **withdrawTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/client.ts:265](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L265)
+Defined in: [web2/client.ts:265](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L265)
 
 Withdraw a confirmed approval with the stored session.
 
@@ -879,7 +879,7 @@ Withdraw a confirmed approval with the stored session.
 
 > **listTransmissions**(`params?`): `Promise`\<[`TransmissionListResult`](../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/client.ts:274](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L274)
+Defined in: [web2/client.ts:274](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L274)
 
 List pending transmissions for the stored session.
 
@@ -907,7 +907,7 @@ List pending transmissions for the stored session.
 
 > **getTransmission**(`params`): `Promise`\<[`TransmissionLookupResult`](../../../index.md#transmissionlookupresult)\>
 
-Defined in: [web2/client.ts:281](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L281)
+Defined in: [web2/client.ts:281](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L281)
 
 Read the stored session's pending transmission for one secret.
 
@@ -939,7 +939,7 @@ Read the stored session's pending transmission for one secret.
 
 > **listTransmissionHistory**(`params?`): `Promise`\<[`TransmissionListResult`](../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/client.ts:289](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L289)
+Defined in: [web2/client.ts:289](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L289)
 
 List the stored session's pending, executed, and cancelled transmissions.
 
@@ -971,7 +971,7 @@ List the stored session's pending, executed, and cancelled transmissions.
 
 > **listConsentTransmissions**(`params?`): `Promise`\<[`TransmissionListResult`](../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/client.ts:297](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L297)
+Defined in: [web2/client.ts:297](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L297)
 
 List consent transmissions waiting on the stored session.
 
@@ -999,7 +999,7 @@ List consent transmissions waiting on the stored session.
 
 > **listIncomingTransmissions**(`params?`): `Promise`\<[`TransmissionListResult`](../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/client.ts:304](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L304)
+Defined in: [web2/client.ts:304](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L304)
 
 List transmissions that name the stored session as recipient.
 
@@ -1027,7 +1027,7 @@ List transmissions that name the stored session as recipient.
 
 > **getTransmissionUsage**(`params?`): `Promise`\<[`TransmissionUsage`](../../../index.md#transmissionusage)\>
 
-Defined in: [web2/client.ts:311](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L311)
+Defined in: [web2/client.ts:311](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L311)
 
 Read protocol enablement, limits, and usage for the stored session.
 
@@ -1055,7 +1055,7 @@ Read protocol enablement, limits, and usage for the stored session.
 
 > **getByEmail**(`email`, `blackboxUrl?`, `options?`): `Promise`\<[`PrincipalByEmailResult`](../../../index.md#principalbyemailresult)\>
 
-Defined in: [web2/client.ts:326](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L326)
+Defined in: [web2/client.ts:326](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L326)
 
 Look up a principal by email address.
 
@@ -1087,7 +1087,7 @@ Uses the stored blackboxUrl unless overridden.
 
 > **createClient**(`config`): [`Web2Client`](#web2client)
 
-Defined in: [web2/client.ts:512](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/web2/client.ts#L512)
+Defined in: [web2/client.ts:512](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/client.ts#L512)
 
 Create a Web2 client with auto-stored session and defaults.
 

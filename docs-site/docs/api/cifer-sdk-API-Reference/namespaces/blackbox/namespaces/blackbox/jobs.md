@@ -14,7 +14,7 @@ Job management for asynchronous file operations
 
 ### DownloadParams
 
-Defined in: [blackbox/jobs.ts:111](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L111)
+Defined in: [blackbox/jobs.ts:112](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L112)
 
 Parameters for job download
 
@@ -24,7 +24,7 @@ Parameters for job download
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/jobs.ts:113](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L113)
+Defined in: [blackbox/jobs.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L114)
 
 Blackbox URL
 
@@ -32,7 +32,7 @@ Blackbox URL
 
 > `optional` **chainId**: `number`
 
-Defined in: [blackbox/jobs.ts:115](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L115)
+Defined in: [blackbox/jobs.ts:116](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L116)
 
 Chain ID (required for decrypt jobs)
 
@@ -40,7 +40,7 @@ Chain ID (required for decrypt jobs)
 
 > `optional` **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/jobs.ts:117](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L117)
+Defined in: [blackbox/jobs.ts:118](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L118)
 
 Secret ID (required for decrypt jobs)
 
@@ -48,7 +48,7 @@ Secret ID (required for decrypt jobs)
 
 > `optional` **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/jobs.ts:119](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L119)
+Defined in: [blackbox/jobs.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L120)
 
 Signer (required for decrypt jobs)
 
@@ -56,7 +56,7 @@ Signer (required for decrypt jobs)
 
 > `optional` **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/jobs.ts:121](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L121)
+Defined in: [blackbox/jobs.ts:122](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L122)
 
 Read client (required for decrypt jobs)
 
@@ -64,7 +64,7 @@ Read client (required for decrypt jobs)
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/jobs.ts:123](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L123)
+Defined in: [blackbox/jobs.ts:124](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L124)
 
 Custom fetch implementation
 
@@ -74,7 +74,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -88,7 +88,7 @@ Custom fetch implementation
 
 ### DeleteParams
 
-Defined in: [blackbox/jobs.ts:241](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L241)
+Defined in: [blackbox/jobs.ts:242](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L242)
 
 Parameters for job deletion
 
@@ -98,7 +98,7 @@ Parameters for job deletion
 
 > **chainId**: `number`
 
-Defined in: [blackbox/jobs.ts:243](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L243)
+Defined in: [blackbox/jobs.ts:244](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L244)
 
 Chain ID
 
@@ -106,7 +106,7 @@ Chain ID
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/jobs.ts:245](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L245)
+Defined in: [blackbox/jobs.ts:246](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L246)
 
 Secret ID
 
@@ -114,7 +114,7 @@ Secret ID
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/jobs.ts:247](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L247)
+Defined in: [blackbox/jobs.ts:248](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L248)
 
 Signer (must be owner or delegate)
 
@@ -122,7 +122,7 @@ Signer (must be owner or delegate)
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/jobs.ts:249](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L249)
+Defined in: [blackbox/jobs.ts:250](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L250)
 
 Read client
 
@@ -130,7 +130,7 @@ Read client
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/jobs.ts:251](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L251)
+Defined in: [blackbox/jobs.ts:252](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L252)
 
 Blackbox URL
 
@@ -138,7 +138,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/jobs.ts:253](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L253)
+Defined in: [blackbox/jobs.ts:254](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L254)
 
 Custom fetch implementation
 
@@ -148,7 +148,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -162,7 +162,7 @@ Custom fetch implementation
 
 ### ListJobsParams
 
-Defined in: [blackbox/jobs.ts:327](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L327)
+Defined in: [blackbox/jobs.ts:328](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L328)
 
 Parameters for listing jobs
 
@@ -172,7 +172,7 @@ Parameters for listing jobs
 
 > **chainId**: `number`
 
-Defined in: [blackbox/jobs.ts:329](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L329)
+Defined in: [blackbox/jobs.ts:330](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L330)
 
 Chain ID
 
@@ -180,7 +180,7 @@ Chain ID
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/jobs.ts:331](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L331)
+Defined in: [blackbox/jobs.ts:332](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L332)
 
 Signer
 
@@ -188,7 +188,7 @@ Signer
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/jobs.ts:333](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L333)
+Defined in: [blackbox/jobs.ts:334](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L334)
 
 Read client
 
@@ -196,7 +196,7 @@ Read client
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/jobs.ts:335](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L335)
+Defined in: [blackbox/jobs.ts:336](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L336)
 
 Blackbox URL
 
@@ -204,7 +204,7 @@ Blackbox URL
 
 > `optional` **includeExpired**: `boolean`
 
-Defined in: [blackbox/jobs.ts:337](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L337)
+Defined in: [blackbox/jobs.ts:338](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L338)
 
 Include expired jobs (default: false)
 
@@ -212,7 +212,7 @@ Include expired jobs (default: false)
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/jobs.ts:339](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L339)
+Defined in: [blackbox/jobs.ts:340](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L340)
 
 Custom fetch implementation
 
@@ -222,7 +222,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -236,7 +236,7 @@ Custom fetch implementation
 
 ### ListJobsResult
 
-Defined in: [blackbox/jobs.ts:345](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L345)
+Defined in: [blackbox/jobs.ts:346](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L346)
 
 Result of listing jobs
 
@@ -246,7 +246,7 @@ Result of listing jobs
 
 > **jobs**: [`JobInfo`](../../../../../index.md#jobinfo)[]
 
-Defined in: [blackbox/jobs.ts:347](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L347)
+Defined in: [blackbox/jobs.ts:348](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L348)
 
 Array of jobs
 
@@ -254,7 +254,7 @@ Array of jobs
 
 > **count**: `number`
 
-Defined in: [blackbox/jobs.ts:349](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L349)
+Defined in: [blackbox/jobs.ts:350](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L350)
 
 Total count
 
@@ -262,7 +262,7 @@ Total count
 
 > **includeExpired**: `boolean`
 
-Defined in: [blackbox/jobs.ts:351](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L351)
+Defined in: [blackbox/jobs.ts:352](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L352)
 
 Whether expired jobs were included
 
@@ -270,7 +270,7 @@ Whether expired jobs were included
 
 ### DataConsumptionParams
 
-Defined in: [blackbox/jobs.ts:477](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L477)
+Defined in: [blackbox/jobs.ts:478](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L478)
 
 Parameters for data consumption query
 
@@ -280,7 +280,7 @@ Parameters for data consumption query
 
 > **chainId**: `number`
 
-Defined in: [blackbox/jobs.ts:479](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L479)
+Defined in: [blackbox/jobs.ts:480](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L480)
 
 Chain ID
 
@@ -288,7 +288,7 @@ Chain ID
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/jobs.ts:481](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L481)
+Defined in: [blackbox/jobs.ts:482](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L482)
 
 Signer
 
@@ -296,7 +296,7 @@ Signer
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/jobs.ts:483](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L483)
+Defined in: [blackbox/jobs.ts:484](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L484)
 
 Read client
 
@@ -304,7 +304,7 @@ Read client
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/jobs.ts:485](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L485)
+Defined in: [blackbox/jobs.ts:486](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L486)
 
 Blackbox URL
 
@@ -312,7 +312,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/jobs.ts:487](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L487)
+Defined in: [blackbox/jobs.ts:488](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L488)
 
 Custom fetch implementation
 
@@ -322,7 +322,7 @@ Custom fetch implementation
 
 ###### input
 
-`RequestInfo` | `URL`
+`URL` | `RequestInfo`
 
 ###### init?
 
@@ -338,7 +338,7 @@ Custom fetch implementation
 
 > **getStatus**(`jobId`, `blackboxUrl`, `options?`): `Promise`\<[`JobInfo`](../../../../../index.md#jobinfo)\>
 
-Defined in: [blackbox/jobs.ts:41](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L41)
+Defined in: [blackbox/jobs.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L42)
 
 Get the status of a job
 
@@ -390,7 +390,7 @@ if (status.status === 'completed') {
 
 > **download**(`jobId`, `params`): `Promise`\<`Blob`\>
 
-Defined in: [blackbox/jobs.ts:153](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L153)
+Defined in: [blackbox/jobs.ts:154](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L154)
 
 Download the result of a completed job
 
@@ -441,7 +441,7 @@ const decryptedBlob = await download(decryptJobId, {
 
 > **deleteJob**(`jobId`, `params`): `Promise`\<`void`\>
 
-Defined in: [blackbox/jobs.ts:273](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L273)
+Defined in: [blackbox/jobs.ts:274](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L274)
 
 Delete a job (mark for cleanup)
 
@@ -481,7 +481,7 @@ await deleteJob('job-id', {
 
 > **list**(`params`): `Promise`\<[`ListJobsResult`](#listjobsresult)\>
 
-Defined in: [blackbox/jobs.ts:375](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L375)
+Defined in: [blackbox/jobs.ts:376](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L376)
 
 List all jobs for the authenticated wallet
 
@@ -521,7 +521,7 @@ for (const job of result.jobs) {
 
 > **dataConsumption**(`params`): `Promise`\<[`DataConsumption`](../../../../../index.md#dataconsumption)\>
 
-Defined in: [blackbox/jobs.ts:511](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L511)
+Defined in: [blackbox/jobs.ts:512](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L512)
 
 Get data consumption/usage statistics for the authenticated wallet
 
@@ -561,7 +561,7 @@ console.log('Encryption remaining:', usage.encryption.remainingGB, 'GB');
 
 > **pollUntilComplete**(`jobId`, `blackboxUrl`, `options?`): `Promise`\<[`JobInfo`](../../../../../index.md#jobinfo)\>
 
-Defined in: [blackbox/jobs.ts:628](https://github.com/cifer-security/CIFER-sdk/blob/adc125430c7538cc34beee448c399dbb86af8c2b/src/blackbox/jobs.ts#L628)
+Defined in: [blackbox/jobs.ts:629](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/blackbox/jobs.ts#L629)
 
 Poll for job completion
 

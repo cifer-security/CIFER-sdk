@@ -1,6 +1,6 @@
 # CIFER SDK - Quantum-Resistant Blockchain Encryption
 
-> **Skill for AI Agents** | Enable quantum-resistant encryption in blockchain applications using the CIFER SDK (v0.6.0).
+> **Skill for AI Agents** | Enable quantum-resistant encryption in blockchain applications using the CIFER SDK (v0.6.1).
 
 ## Overview
 
@@ -12,7 +12,8 @@ CIFER (Cryptographic Infrastructure for Encrypted Records) SDK provides quantum-
 - **Multi-Chain Support**: Automatic chain discovery and configuration
 - **Wallet Agnostic**: Works with any EIP-1193 provider — zero wallet dependencies, bring your own wallet
 - **Web2 Mode**: Email + password registration with session-based auth (no wallet needed)
-- **Secret transmissions**: Schedule one Web2 ownership transfer at a block, on consent, or both. The session signs; Blackbox coordinates the nodes.
+- **Secret transmissions**: Schedule one Web2 ownership transfer at a block, on consent, or both. The session signs; Blackbox coordinates the nodes. `web2.transmission.blockNumberAt()` turns a unix time into a future Base block for setup.
+- **Organization application key**: `createCiferSdk` and `createCiferSdkSync` require `applicationKey`. The SDK sends it as `x-application-key` on Blackbox requests.
 - **File Encryption**: Async job system for large file encryption/decryption
 - **On-Chain Commitments**: Store encrypted data references on-chain with log-based retrieval
 - **Transaction Intents**: Non-custodial pattern - you control transaction execution
@@ -78,6 +79,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 // 1. Initialize SDK with auto-discovery
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // 2. Connect wallet (browser)
@@ -116,6 +118,7 @@ import * as ed from '@noble/ed25519';
 // 1. Initialize SDK
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // 2. Ed25519 key setup
@@ -318,11 +321,14 @@ const ed25519Signer: Ed25519Signer = {
 
 ### SDK Initialization
 
+`applicationKey` is required. The config field is `applicationKey`. A missing or blank value throws `ConfigError` (`applicationKey is required`) before discovery or any Blackbox call. The SDK trims the key, keeps it for the process, and sends `x-application-key` on later Blackbox requests whose origin matches `blackboxUrl`, including `/healthz`. Chain RPC calls do not get the header. Create the SDK before calling `discover()` or any `web2.*` / `blackbox.*` helper so those calls carry the key. A key Blackbox does not recognize is rejected.
+
 #### With Discovery (Recommended)
 
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 sdk.getSupportedChainIds(); // [8453, 11155111, ...]
@@ -337,16 +343,21 @@ The discovery result exposes an optional `serverTime` (Unix epoch ms) — the bl
 ```typescript
 import { discover } from 'cifer-sdk';
 
-const discovery = await discover({
+const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
-if (discovery.serverTime !== undefined) {
-  const skewMs = Math.abs(Date.now() - discovery.serverTime);
+if (sdk.discovery?.serverTime !== undefined) {
+  const skewMs = Math.abs(Date.now() - sdk.discovery.serverTime);
   if (skewMs > 10 * 60 * 1000) {
     // device clock is more than 10 minutes off the blackbox — block time-sensitive UI
   }
 }
+
+// discover() takes the Blackbox URL string, then optional { cacheTtlMs, forceRefresh, fetch }.
+// Call it only after createCiferSdk so x-application-key is already configured.
+const fresh = await discover(sdk.blackboxUrl);
 ```
 
 #### With Overrides
@@ -354,6 +365,7 @@ if (discovery.serverTime !== undefined) {
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   chainOverrides: {
     8453: {
       rpcUrl: 'https://my-private-rpc.example.com',
@@ -376,6 +388,7 @@ const readClient = new RpcReadClient({
 
 const sdk = createCiferSdkSync({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient,
   chainOverrides: {
     8453: {
@@ -598,6 +611,9 @@ const ready = await keyManagement.isSecretReady(params, 123n);
 const canDecrypt = await keyManagement.isAuthorized(params, 123n, '0x...');
 
 // Get secrets by wallet
+const owner = await keyManagement.getSecretOwner(params, 123n);
+const delegate = await keyManagement.getDelegate(params, 123n);
+
 const secrets = await keyManagement.getSecretsByWallet(params, '0xUser...');
 // Returns: { owned: bigint[], delegated: bigint[] }
 
@@ -796,7 +812,12 @@ const result = await blackbox.jobs.list({
 });
 
 // Get data consumption stats
-const stats = await blackbox.jobs.dataConsumption({ ... });
+const stats = await blackbox.jobs.dataConsumption({
+  chainId: 8453,
+  signer,
+  readClient: sdk.readClient,
+  blackboxUrl: sdk.blackboxUrl,
+});
 
 // Delete a job (mark for cleanup)
 await blackbox.jobs.deleteJob(jobId, {
@@ -979,7 +1000,7 @@ const result = await flows.decryptExistingFileJobFlow(ctx, {
 
 ### web2.auth Namespace
 
-Registration and authentication for Web2 mode (two-phase flow).
+Registration and authentication for Web2 mode.
 
 ```typescript
 import { web2 } from 'cifer-sdk';
@@ -1015,11 +1036,12 @@ await web2.auth.retryNodeRegistration({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
-// Check node registration status
-const status = await web2.auth.nodeRegistrationStatus({
-  principalId: reg.principalId,
-  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
-});
+// Check node registration status (positional args, not an object)
+const status = await web2.auth.nodeRegistrationStatus(
+  reg.principalId,
+  'https://blackbox.cifersecurity.com:3010',
+);
+// Returns: { principalId, nodeRegistrationStatus, successNodes, failedNodes }
 ```
 
 #### Helper Functions
@@ -1044,6 +1066,15 @@ await web2.auth.resetPassword({
   newPassword: 'newSecurePassword456',
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
+
+// Confirm email + password. Does not create a session. Web2 only.
+// Invalid credentials throw Web2AuthError.
+const credentials = await web2.auth.verifyCredentials({
+  email: 'user@example.com',
+  password: 'securePassword123',
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+// Returns: { valid: true, principalId: string }
 ```
 
 #### Account Deletion
@@ -1167,7 +1198,10 @@ const list = await web2.secret.listSecrets({
   session,
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
-// Returns: { secrets: Array<{ secretId, status }> }
+// Returns: { success: boolean, secrets: Web2SecretInfo[] }
+// Web2SecretInfo fields: secretId, ownerPrincipalId, delegatePrincipalId,
+// isSyncing, clusterId, secretType, publicKeyCid, createdAt, updatedAt.
+// publicKeyCid is the readiness sentinel ('cifer'), not an IPFS CID.
 ```
 
 ---
@@ -1252,19 +1286,28 @@ Signed change string:
 
 `-1_<secretId>_<sessionAddress>_<timestamp>_transmission_<requestId>_<action>_<payloadDigest>`
 
-`requestId` is a lowercase UUIDv4, generated when omitted. Reuse it only to read the stored result of that same body. `payload` is the compact JSON string that was hashed. Setup key order:
+`requestId` is a lowercase UUIDv4, generated when omitted. Reuse it only to read the stored result of that same body. `payload` is the compact JSON string that was hashed.
+
+`blockNumberAt({ unixTimestamp, blackboxUrl, rpcUrl?, blockTimeSeconds?, fetch? })` estimates a future Base block (chain 8453) for `at_block` and `on_consent_at_block`. Pass unix **seconds** (`Math.floor(Date.now() / 1000) + offset`). A value at or above `10_000_000_000` is milliseconds and throws `Web2AuthError`. The helper reads `GET /healthz`: `serverTime` is the clock, and while `chainStatus["8453"].isWsLive` it uses `lastKnownBlockNumber`. When the socket is down it reads `eth_blockNumber` from the Base `rpcUrl` on `/healthz`, or from a caller `rpcUrl` after `eth_chainId` is 8453. It returns the first block at or after `unixTimestamp`, strictly after the current head. Default step is `BASE_BLOCK_TIME_SECONDS` (2). A missing `blackboxUrl` throws `ConfigError`. This function is on `web2.transmission`, not on `web2.createClient()`. It still needs the SDK `applicationKey` configured first.
+
+Setup key order:
 
 - `at_block`: `blockNumber`, `protocol`, `recipientPrincipalId`
 - `on_consent`: `consentees`, `protocol`, `recipientPrincipalId`, `threshold`
 - `on_consent_at_block`: `blockNumber`, `consentees`, `protocol`, `recipientPrincipalId`, `threshold`
 
 ```typescript
+const blockNumber = await web2.transmission.blockNumberAt({
+  unixTimestamp: Math.floor(Date.now() / 1000) + 3600,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+
 const result = await web2.transmission.setupTransmission({
   session,
   secretId: 42,
   protocol: 'at_block',
   recipientPrincipalId: 'recipient-uuid',
-  blockNumber: 40_000_000,
+  blockNumber,
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
@@ -1587,6 +1630,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 async function encryptDecryptExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -1626,6 +1670,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows } from 'cifer-sdk';
 async function createSecretExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
 
@@ -1679,6 +1724,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows } from 'cifer-sdk';
 async function onChainExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
 
@@ -1731,6 +1777,7 @@ async function serverSideExample() {
   
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
     readClient,
   });
   
@@ -1761,6 +1808,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 async function fileEncryptionExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -1810,7 +1858,10 @@ async function web2Example() {
   const blackboxUrl = 'https://blackbox.cifersecurity.com:3010';
 
   // Initialize SDK (for readClient)
-  const sdk = await createCiferSdk({ blackboxUrl });
+  const sdk = await createCiferSdk({
+    blackboxUrl,
+    applicationKey: 'ck_your_organization_key',
+  });
 
   // --- Ed25519 key setup ---
   const privateKey = ed.utils.randomPrivateKey();
@@ -1884,6 +1935,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 async function web2ClientExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
 
   // Create stateful client
@@ -2026,6 +2078,8 @@ interface FlowResult<T> {
 
 interface CiferSdkConfig {
   blackboxUrl?: string;
+  /** Required. Sent as x-application-key on Blackbox requests. Blank throws ConfigError. */
+  applicationKey: string;
   signer?: SignerAdapter;
   readClient?: ReadClient;
   chainOverrides?: Record<ChainId, Partial<ChainConfig>>;
@@ -2086,6 +2140,18 @@ interface ConfirmAccountDeletionResult {
   message: string;
 }
 
+interface VerifyCredentialsParams {
+  email: string;
+  password: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+interface VerifyCredentialsResult {
+  valid: true;
+  principalId: string;
+}
+
 interface CreateManagedSessionParams {
   principalId: string;
   ed25519Signer: Ed25519Signer;
@@ -2100,9 +2166,27 @@ interface CreateWeb2SecretParams {
   fetch?: typeof fetch;
 }
 
+interface Web2SecretInfo {
+  secretId: number;
+  ownerPrincipalId: string;
+  delegatePrincipalId: string | null;
+  isSyncing: number;
+  clusterId: number;
+  secretType: number;
+  /** Readiness sentinel ('cifer'), not an IPFS CID. */
+  publicKeyCid: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ListWeb2SecretsResult {
+  success: boolean;
+  secrets: Web2SecretInfo[];
+}
+
 interface SetWeb2DelegateParams {
   session: Web2Session;
-  secretId: number;
+  secretId: number | bigint;
   delegatePrincipalId: string;
   blackboxUrl: string;
   fetch?: typeof fetch;
@@ -2116,6 +2200,17 @@ interface RequestPermitParams {
 }
 
 type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block';
+
+interface BlockNumberAtParams {
+  /** Unix seconds. Milliseconds (>= 10_000_000_000) throw Web2AuthError. */
+  unixTimestamp: number;
+  blackboxUrl: string;
+  /** Used only when Base chainStatus reports isWsLive: false. Must be chain 8453. */
+  rpcUrl?: string;
+  /** @default 2 */
+  blockTimeSeconds?: number;
+  fetch?: typeof fetch;
+}
 
 interface TransmissionChangeResult {
   success: boolean;

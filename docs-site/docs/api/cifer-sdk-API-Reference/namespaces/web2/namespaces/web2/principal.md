@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.5.6**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
 
 ***
 
@@ -16,7 +16,7 @@ Web2 principal lookup
 
 > **getByEmail**(`email`, `blackboxUrl`, `options?`): `Promise`\<[`PrincipalByEmailResult`](../../../../../index.md#principalbyemailresult)\>
 
-Defined in: [web2/principal.ts:38](https://github.com/cifer-security/CIFER-sdk/blob/083a5f3814be5590df80ee61a53afe79b7d3cf52/src/web2/principal.ts#L38)
+Defined in: [web2/principal.ts:39](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/principal.ts#L39)
 
 Look up a principal by email address.
 

@@ -101,6 +101,8 @@ When `chainId = -1`, the SDK uses `Date.now()` (millisecond timestamp) instead o
 // Web2: Date.now() → millisecond timestamp (no RPC needed)
 ```
 
+A Web2 owner can also schedule one automatic ownership transfer with [`web2.transmission`](/docs/guides/web2/transmissions). That call uses the live session. It does not send a confirmation email. Execution remains pending until a later read shows `executed` or `cancelled`.
+
 ### Sessions
 
 Web2 authentication uses **sessions** instead of wallet signatures:
@@ -261,6 +263,7 @@ The SDK can automatically fetch chain configuration:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Configuration is auto-discovered from /healthz
@@ -275,6 +278,8 @@ For offline or private deployments:
 
 ```typescript
 const sdk = createCiferSdkSync({
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient: myReadClient,
   chainOverrides: {
     8453: {
@@ -296,6 +301,7 @@ To see progress messages during SDK operations, pass a `logger` function:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   logger: console.log, // Enable debug output
 });
 ```
@@ -354,3 +360,4 @@ See the [Error Handling](#error-handling) sections in each guide for specific er
 - [On-Chain Commitments](/docs/guides/web3/commitments) - Store encrypted data on-chain
 - [Account Management (Web2)](/docs/guides/web2/authentication) - Registration, keys, sessions, password recovery, and account deletion
 - [Secret Management (Web2)](/docs/guides/web2/secret-management) - Create and manage secrets via API
+- [Secret Transmissions (Web2)](/docs/guides/web2/transmissions) - Schedule one automatic ownership transfer

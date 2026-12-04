@@ -8,6 +8,7 @@ import type { SignerAdapter, ReadClient } from '../types/adapters.js';
 import { buildFileOperationDataString } from '../internal/auth/data-string.js';
 import { withBlockFreshRetry } from '../internal/auth/block-freshness.js';
 import { signDataString } from '../internal/auth/signer.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { parseBlackboxErrorResponse } from '../internal/errors/index.js';
 
 /**
@@ -66,7 +67,7 @@ export async function fetchSecretPublicKey(
   params: FetchSecretPublicKeyParams
 ): Promise<GetSecretPublicKeyResult> {
   const { chainId, secretId, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const secretIdNum = Number(secretId);
 
   const url = `${blackboxUrl.replace(/\/$/, '')}/secret-public-key/${Number(chainId)}/${secretIdNum}`;
@@ -109,7 +110,7 @@ export async function getSecretPublicKey(
   params: GetSecretPublicKeyParams
 ): Promise<GetSecretPublicKeyResult> {
   const { chainId, secretId, signer, readClient, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const secretIdBigInt = BigInt(secretId);
 
   return withBlockFreshRetry(

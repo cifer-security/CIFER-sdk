@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.5.6**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
 
 ***
 
@@ -16,7 +16,7 @@ Web2 permit requests (rotate, transfer, delegate) using the V2 Blackbox create c
 
 > **requestPermit**(`params`): `Promise`\<[`RequestPermitResult`](../../../../../index.md#requestpermitresult)\>
 
-Defined in: [web2/permit.ts:113](https://github.com/cifer-security/CIFER-sdk/blob/083a5f3814be5590df80ee61a53afe79b7d3cf52/src/web2/permit.ts#L113)
+Defined in: [web2/permit.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/permit.ts#L114)
 
 Request a permit for key rotation, secret transfer, or delegation.
 

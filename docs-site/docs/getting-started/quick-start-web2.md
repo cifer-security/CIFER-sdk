@@ -21,6 +21,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create a Web2 client — stores session & defaults automatically
@@ -31,6 +32,8 @@ const client = web2.createClient({
 
 console.log('SDK ready');
 ```
+
+`applicationKey` is your organization's public key. Blackbox uses it to attribute the calls from this instance. See [Organizations](/docs/getting-started/organizations).
 
 :::tip Web2 Client
 `web2.createClient()` stores `blackboxUrl`, `readClient`, and your session internally so you don't need to pass them on every call. This is the recommended way to use Web2 mode.
@@ -145,7 +148,7 @@ async function main() {
   const blackboxUrl = 'https://blackbox.cifersecurity.com:3010';
 
   // 1. Initialize SDK + Web2 client
-  const sdk = await createCiferSdk({ blackboxUrl });
+  const sdk = await createCiferSdk({ blackboxUrl, applicationKey: 'ck_your_organization_key' });
   const client = web2.createClient({
     blackboxUrl,
     readClient: sdk.readClient,
@@ -226,6 +229,7 @@ const encrypted = await web2.blackbox.payload.encryptPayload({
 
 - [Account Management](/docs/guides/web2/authentication) - Registration, keys, sessions, password reset, and account deletion
 - [Secret Management (Web2)](/docs/guides/web2/secret-management) - Delegates, permits, and more
+- [Secret Transmissions (Web2)](/docs/guides/web2/transmissions) - Schedule one automatic ownership transfer
 - [Text Encryption (Web2)](/docs/guides/web2/text-encryption) - Encrypt and decrypt text payloads
 - [File Encryption (Web2)](/docs/guides/web2/file-encryption) - Encrypt and decrypt large files
 - [Core Concepts](/docs/getting-started/concepts) - Understand secrets, delegation, and the encryption model

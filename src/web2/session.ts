@@ -18,6 +18,7 @@ import type {
   Ed25519Signer,
 } from '../types/web2.js';
 import { PrivateKeySignerAdapter } from '../internal/adapters/index.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { BlackboxError, Web2SessionError } from '../internal/errors/index.js';
 
@@ -51,7 +52,7 @@ async function callCreateSession(
   ttl?: number,
   fetchFn?: typeof fetch
 ): Promise<CreateSessionResult> {
-  const useFetch = fetchFn ?? fetch;
+  const useFetch = withApplicationKey(fetchFn ?? fetch);
   const url = `${normalizeUrl(blackboxUrl)}/web2/session`;
 
   const timestamp = Date.now().toString();
@@ -135,7 +136,7 @@ export async function getSessionStatus(
   params: GetSessionStatusParams
 ): Promise<GetSessionStatusResult> {
   const { session, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   await session.ensureValid();
 

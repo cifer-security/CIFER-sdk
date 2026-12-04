@@ -3,7 +3,7 @@
  * @description Web2 namespace for the CIFER SDK
  *
  * Provides email-based registration, session management, secret/delegate/permit
- * operations, credential verification (`auth.verifyCredentials`), and
+ * operations, transmission setup and reads, credential verification (`auth.verifyCredentials`), and
  * session-first blackbox wrappers for encryption/decryption.
  *
  * @example
@@ -56,6 +56,7 @@ export * as session from './session.js';
 export * as secret from './secret.js';
 export * as delegate from './delegate.js';
 export * as permit from './permit.js';
+export * as transmission from './transmission.js';
 export * as principal from './principal.js';
 export * as blackbox from './blackbox/index.js';
 export { createClient, type Web2Client, type Web2ClientConfig } from './client.js';

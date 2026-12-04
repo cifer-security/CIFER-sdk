@@ -28,6 +28,7 @@ The `cifer-sdk` provides a complete toolkit for integrating CIFER into your appl
 |---------|-------------|
 | **Wallet Agnostic** | Works with any EIP-1193 provider (MetaMask, WalletConnect, etc.) |
 | **Web2 Support** | Email + password auth with session-based encryption (no wallet needed) |
+| **Secret transmissions** | Schedule one Web2 ownership transfer at a block, on consent, or both |
 | **Zero Dependencies** | No runtime dependencies on ethers, viem, or wagmi |
 | **Transaction Intents** | You control transaction execution |
 | **Multi-chain Support** | Automatic discovery of supported chains |
@@ -52,6 +53,8 @@ Best for **server-side apps, backends, and traditional web apps** that don't use
 :::
 
 Both modes use the **same quantum-resistant encryption pipeline** (ML-KEM-768 + AES-GCM) under the hood. The only difference is how users authenticate and how secrets are managed.
+
+Pass your organization's application key when you create the SDK instance, in either mode. Blackbox uses that key to attribute the calls. See [Organizations](/docs/getting-started/organizations).
 
 ## Architecture Overview
 
@@ -94,6 +97,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 const signer = new Eip1193SignerAdapter(window.ethereum);
 
@@ -114,6 +118,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Create a client — stores session & defaults automatically
@@ -138,10 +143,12 @@ const encrypted = await client.payload.encryptPayload({
 ## Next Steps
 
 - [Installation](/docs/getting-started/installation) - Add the SDK to your project
+- [Organizations](/docs/getting-started/organizations) - Pass your application key when you create the SDK instance
 - [Quick Start (Web3)](/docs/getting-started/quick-start) - Get up and running with wallet-based encryption
 - [Quick Start (Web2)](/docs/getting-started/quick-start-web2) - Get up and running with email + password
 - [Core Concepts](/docs/getting-started/concepts) - Understand secrets, delegation, and encryption
 - [Web3 Guides](/docs/guides/web3) - Wallet integration, secret management, encryption, commitments, and flows
-- [Web2 Guides](/docs/guides/web2) - Authentication, secret management, and encryption
+- [Web2 Guides](/docs/guides/web2) - Authentication, secrets, permits, transmissions, and encryption
+- [Secret Transmissions (Web2)](/docs/guides/web2/transmissions) - Schedule one automatic ownership transfer
 - [API Reference](/docs/api) - Complete API documentation
 - [Changelog](/docs/changelog) - Version history and release notes

@@ -65,6 +65,7 @@ ${SEPARATOR}
    - web2.secret
    - web2.delegate
    - web2.permit
+   - web2.transmission
    - web2.principal
    - web2.blackbox (payload, files, jobs)
    - web2.createClient
@@ -146,6 +147,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // 2. Connect wallet (browser)
@@ -321,8 +323,15 @@ ${SUB_SEPARATOR}
 5.1 WITH DISCOVERY (Recommended)
 ${SUB_SEPARATOR}
 
+Pass your organization's public application key when you create the instance.
+The SDK keeps it for the process and sends x-application-key on later Blackbox
+calls, including discovery. Chain RPC calls do not send it. Omit it only when
+the calls should be attributed to the default organization, cifer-hub. A key
+Blackbox does not recognize is rejected with HTTP 400.
+
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
 });
 
 // Get supported chains
@@ -358,6 +367,7 @@ ${SUB_SEPARATOR}
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   chainOverrides: {
     8453: {
       rpcUrl: 'https://my-private-rpc.example.com',
@@ -380,6 +390,7 @@ const readClient = new RpcReadClient({
 
 const sdk = createCiferSdkSync({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   readClient,
   chainOverrides: {
     8453: {
@@ -1664,7 +1675,88 @@ requestPermit(params): Promise<RequestPermitResult>
   Returns: { success, permitId, action, clusterId, expiresAt, message }
 
 ${SUB_SEPARATOR}
-7.6 web2.principal
+7.6 web2.transmission
+${SUB_SEPARATOR}
+
+SDK 0.6.0+. Schedule one automatic Web2 ownership transfer.
+The session signs. Blackbox coordinates the nodes. The SDK does not
+confirm, release, execute, poll, or email.
+HTTP 200 with success: false is returned. Read success. Do not throw it
+away and do not retry it.
+
+Signed change string:
+  -1_<secretId>_<sessionAddress>_<timestamp>_transmission_<requestId>_<action>_<payloadDigest>
+requestId is a lowercase UUIDv4, generated when omitted.
+Reuse it only to read the stored result of the same body.
+payload is the compact JSON string that was hashed.
+
+blockNumberAt(params): Promise<number>
+  Estimate the Base block for a unix time in seconds.
+  GET /healthz for serverTime (ms) and chainStatus["8453"].
+  While isWsLive, head is lastKnownBlockNumber. No Base RPC.
+  When isWsLive is false, eth_blockNumber on configurations.chains
+  rpcUrl for chain 8453, unless params.rpcUrl is set.
+  A caller rpcUrl is used only after eth_chainId returns 8453.
+  Result is head + ceil((unixSeconds - serverSeconds) / 2).
+  Throws Web2AuthError when the time is not after the Blackbox clock.
+
+setupTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/setup
+  Shared: session, secretId, blackboxUrl, requestId?, fetch?
+  at_block: recipientPrincipalId, blockNumber
+    payload key order: blockNumber, protocol, recipientPrincipalId
+  on_consent: recipientPrincipalId, consentees, threshold
+    payload key order: consentees, protocol, recipientPrincipalId, threshold
+  on_consent_at_block: recipientPrincipalId, blockNumber, consentees, threshold
+    payload key order: blockNumber, consentees, protocol, recipientPrincipalId, threshold
+  Returns success, transmissionId, changeId, secretId, outcome?, error?
+  outcome "pending" means accepted, not executed.
+
+cancelTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/cancel
+  Owner session. Payload key: transmissionId
+
+approveTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/approve
+  Consentee session. Payload key: transmissionId
+
+withdrawTransmission(params): Promise<TransmissionChangeResult>
+  POST /web2/transmission/withdraw
+  Consentee session. Payload key: transmissionId
+
+listTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmission
+  Pending transmissions this caller set up.
+
+getTransmission(params): Promise<{ transmission: TransmissionView | null }>
+  GET /web2/transmission?secretId=
+  Requires secretId.
+
+listTransmissionHistory(params): Promise<{ transmissions }>
+  GET /web2/transmission?includeHistory=true
+  Optional secretId. includeHistory is sent only as true.
+
+listConsentTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmissions/consent
+  Items include callerApproved.
+
+listIncomingTransmissions(params): Promise<{ transmissions }>
+  GET /web2/transmissions/incoming
+
+getTransmissionUsage(params): Promise<TransmissionUsage>
+  GET /web2/transmission/usage
+  Returns enabled, limits, used, period_start, period_end.
+
+Reads sign -1_<principalId>_<sessionAddress>_<timestamp>.
+Query order: data, signature, includeHistory, secretId.
+Invalid local input throws Web2AuthError and does not call fetch.
+Non-OK HTTP throws BlackboxError.
+While a transmission is pending, a transfer permit for that secret fails.
+Delegate changes stay allowed.
+createClient exposes the same ten methods and fills session, blackboxUrl, and fetch.
+
+${SUB_SEPARATOR}
+7.7 web2.principal
 ${SUB_SEPARATOR}
 
 getByEmail(email, blackboxUrl, options?): Promise<PrincipalByEmailResult>
@@ -1679,7 +1771,7 @@ getByEmail(email, blackboxUrl, options?): Promise<PrincipalByEmailResult>
     );
 
 ${SUB_SEPARATOR}
-7.7 web2.blackbox (payload, files, jobs)
+7.8 web2.blackbox (payload, files, jobs)
 ${SUB_SEPARATOR}
 
 Session-first wrappers around the core blackbox functions.
@@ -1745,7 +1837,7 @@ dataConsumption(params): Promise<DataConsumption>
   Parameters: session, blackboxUrl, readClient
 
 ${SUB_SEPARATOR}
-7.8 web2.createClient
+7.9 web2.createClient
 ${SUB_SEPARATOR}
 
 createClient(config): Web2Client
@@ -1778,6 +1870,9 @@ createClient(config): Web2Client
     - session, blackboxUrl, readClient (readonly)
     - createManagedSession(), useExistingSessionKey(), setSession(), getSessionStatus()
     - createSecret(), listSecrets(), setDelegate(), requestPermit(), getByEmail()
+    - setupTransmission(), cancelTransmission(), approveTransmission(), withdrawTransmission()
+    - listTransmissions(), getTransmission(), listTransmissionHistory()
+    - listConsentTransmissions(), listIncomingTransmissions(), getTransmissionUsage()
     - payload.encryptPayload(), payload.decryptPayload()
     - files.encryptFile(), files.decryptFile(), files.decryptExistingFile()
     - jobs.getStatus(), jobs.pollUntilComplete(), jobs.download(),
@@ -1914,6 +2009,7 @@ interface FlowResult<T> {
 
 interface CiferSdkConfig {
   blackboxUrl?: string;
+  applicationKey?: string; // organization public key; sent as x-application-key
   signer?: SignerAdapter;
   readClient?: ReadClient;
   chainOverrides?: Record<ChainId, Partial<ChainConfig>>;
@@ -2010,6 +2106,42 @@ interface RequestTransferOrDelegatePermitParams {
 type RequestPermitParams =
   | RequestRotatePermitParams
   | RequestTransferOrDelegatePermitParams;
+
+type TransmissionProtocol = 'at_block' | 'on_consent' | 'on_consent_at_block'
+
+interface TransmissionChangeResult {
+  success: boolean;
+  transmissionId: string;
+  changeId: string;
+  secretId: number;
+  outcome?: 'pending' | 'cancelled'; // present when success is true
+  error?: string;                    // present when success is false
+}
+
+interface TransmissionView {
+  transmissionId: string;
+  secretId: number;
+  ownerPrincipalId: string;
+  recipientPrincipalId: string;
+  protocol: TransmissionProtocol;
+  blockNumber: number | null;
+  consentees: string[];
+  threshold: number | null;
+  action: string;
+  state: string;
+  outcome: 'pending' | 'executed' | 'cancelled' | null;
+  acceptedAt: number | null;
+  createdAt: number;
+  callerApproved?: boolean;
+}
+
+interface TransmissionUsage {
+  enabled: Record<TransmissionProtocol, boolean>;
+  limits: Record<TransmissionProtocol, number>;
+  used: Record<TransmissionProtocol, number>;
+  period_start: number | null;
+  period_end: number | null;
+}
 `;
 }
 
@@ -2157,6 +2289,7 @@ async function encryptDecryptExample() {
   // Initialize
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2198,6 +2331,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows } from 'cifer-sdk';
 async function createSecretExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2251,6 +2385,7 @@ import { createCiferSdk, Eip1193SignerAdapter, flows, commitments } from 'cifer-
 async function onChainExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2299,6 +2434,7 @@ import { createCiferSdk, Eip1193SignerAdapter, blackbox } from 'cifer-sdk';
 async function fileEncryptionExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
   const signer = new Eip1193SignerAdapter(window.ethereum);
   
@@ -2362,6 +2498,7 @@ async function serverSideExample() {
   // Initialize SDK
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
     readClient,
   });
   
@@ -2400,7 +2537,7 @@ async function web2Example() {
   const blackboxUrl = 'https://blackbox.cifersecurity.com:3010';
 
   // Initialize SDK (for readClient)
-  const sdk = await createCiferSdk({ blackboxUrl });
+  const sdk = await createCiferSdk({ blackboxUrl, applicationKey: 'ck_your_organization_key' });
 
   // --- Ed25519 key setup ---
   const privateKey = ed.utils.randomPrivateKey();
@@ -2472,6 +2609,7 @@ import { createCiferSdk, web2 } from 'cifer-sdk';
 async function web2ClientExample() {
   const sdk = await createCiferSdk({
     blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    applicationKey: 'ck_your_organization_key',
   });
 
   const client = web2.createClient({

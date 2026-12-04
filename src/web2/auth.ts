@@ -28,6 +28,7 @@ import type {
   RetryNodeRegistrationResult,
   NodeRegistrationStatusResult,
 } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { Web2AuthError } from '../internal/errors/index.js';
 
 // ============================================================================
@@ -84,7 +85,7 @@ async function handleErrorResponse(
 export async function register(
   params: RegisterParams
 ): Promise<RegisterResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/register`;
 
   const response = await fetchFn(url, {
@@ -130,7 +131,7 @@ export async function register(
 export async function verifyEmail(
   params: VerifyEmailParams
 ): Promise<VerifyEmailResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/verify-email`;
 
   const response = await fetchFn(url, {
@@ -187,7 +188,7 @@ export async function verifyEmail(
 export async function registerKey(
   params: RegisterKeyParams
 ): Promise<RegisterKeyResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/register-key`;
 
   // Get public key hex
@@ -243,7 +244,7 @@ export async function registerKey(
 export async function resendOtp(
   params: ResendOtpParams
 ): Promise<{ message: string }> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/resend-otp`;
 
   const response = await fetchFn(url, {
@@ -271,7 +272,7 @@ export async function resendOtp(
 export async function forgotPassword(
   params: ForgotPasswordParams
 ): Promise<{ message: string }> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/forgot-password`;
 
   const response = await fetchFn(url, {
@@ -297,7 +298,7 @@ export async function forgotPassword(
 export async function resetPassword(
   params: ResetPasswordParams
 ): Promise<{ message: string }> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/reset-password`;
 
   const response = await fetchFn(url, {
@@ -346,7 +347,7 @@ export async function resetPassword(
 export async function verifyCredentials(
   params: VerifyCredentialsParams
 ): Promise<VerifyCredentialsResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/verify-credentials`;
 
   const response = await fetchFn(url, {
@@ -388,7 +389,7 @@ export async function verifyCredentials(
 export async function requestAccountDeletion(
   params: RequestAccountDeletionParams
 ): Promise<{ message: string }> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/request-deletion`;
 
   const response = await fetchFn(url, {
@@ -418,7 +419,7 @@ export async function requestAccountDeletion(
 export async function confirmAccountDeletion(
   params: ConfirmAccountDeletionParams
 ): Promise<ConfirmAccountDeletionResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/confirm-deletion`;
 
   const response = await fetchFn(url, {
@@ -448,7 +449,7 @@ export async function confirmAccountDeletion(
 export async function retryNodeRegistration(
   params: RetryNodeRegistrationParams
 ): Promise<RetryNodeRegistrationResult> {
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const url = `${normalizeUrl(params.blackboxUrl)}/web2/auth/retry-node-registration`;
 
   const response = await fetchFn(url, {
@@ -489,7 +490,7 @@ export async function nodeRegistrationStatus(
   blackboxUrl: string,
   options?: { fetch?: typeof fetch }
 ): Promise<NodeRegistrationStatusResult> {
-  const fetchFn = options?.fetch ?? fetch;
+  const fetchFn = withApplicationKey(options?.fetch ?? fetch);
   const url = `${normalizeUrl(blackboxUrl)}/web2/auth/node-registration-status?principalId=${encodeURIComponent(principalId)}`;
 
   const response = await fetchFn(url, {

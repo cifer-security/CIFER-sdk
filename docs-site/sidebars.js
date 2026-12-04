@@ -27,6 +27,7 @@ const sidebars = {
       collapsed: false,
       items: [
         'getting-started/installation',
+        'getting-started/organizations',
         'getting-started/quick-start',
         'getting-started/quick-start-web2',
         'getting-started/concepts',
@@ -65,6 +66,7 @@ const sidebars = {
         'guides/web2/authentication',
         'guides/web2/secret-management',
         'guides/web2/permits',
+        'guides/web2/transmissions',
         'guides/web2/text-encryption',
         'guides/web2/file-encryption',
       ],

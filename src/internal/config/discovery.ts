@@ -5,6 +5,7 @@
 
 import type { Address, ChainId } from '../../types/common.js';
 import type { ChainConfig, DiscoveryResult } from '../../types/config.js';
+import { withApplicationKey } from '../applicationKey.js';
 import { DiscoveryError } from '../errors/index.js';
 
 /**
@@ -91,7 +92,7 @@ export async function discover(
 ): Promise<DiscoveryResult> {
   const cacheTtlMs = options?.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
   const forceRefresh = options?.forceRefresh ?? false;
-  const fetchFn = options?.fetch ?? globalThis.fetch.bind(globalThis);
+  const fetchFn = withApplicationKey(options?.fetch ?? globalThis.fetch.bind(globalThis));
 
   // Normalize URL (remove trailing slash)
   const normalizedUrl = blackboxUrl.replace(/\/$/, '');

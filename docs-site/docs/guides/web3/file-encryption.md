@@ -216,6 +216,7 @@ The SDK doesn't log by default. To see progress messages, pass a `logger` when c
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   logger: console.log,
 });
 ```

@@ -328,6 +328,7 @@ The SDK doesn't log by default. Enable debug output when troubleshooting:
 ```typescript
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+  applicationKey: 'ck_your_organization_key',
   logger: console.log,
 });
 ```

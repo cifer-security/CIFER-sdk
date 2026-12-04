@@ -10,6 +10,7 @@ import type {
   ListWeb2SecretsParams,
   ListWeb2SecretsResult,
 } from '../types/web2.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { BlackboxError } from '../internal/errors/index.js';
 
@@ -46,7 +47,7 @@ export async function createSecret(
   params: CreateWeb2SecretParams
 ): Promise<CreateWeb2SecretResult> {
   const { session, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   await session.ensureValid();
 
@@ -104,7 +105,7 @@ export async function listSecrets(
   params: ListWeb2SecretsParams
 ): Promise<ListWeb2SecretsResult> {
   const { session, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   await session.ensureValid();
 

@@ -12,6 +12,7 @@ import {
 } from '../internal/auth/data-string.js';
 import { withBlockFreshRetry } from '../internal/auth/block-freshness.js';
 import { signDataString } from '../internal/auth/signer.js';
+import { withApplicationKey } from '../internal/applicationKey.js';
 import {
   JobError,
   parseBlackboxErrorResponse,
@@ -43,7 +44,7 @@ export async function getStatus(
   blackboxUrl: string,
   options?: { fetch?: typeof fetch }
 ): Promise<JobInfo> {
-  const fetchFn = options?.fetch ?? fetch;
+  const fetchFn = withApplicationKey(options?.fetch ?? fetch);
 
   const url = `${blackboxUrl.replace(/\/$/, '')}/jobs/${encodeURIComponent(jobId)}/status`;
   const response = await fetchFn(url, {
@@ -155,7 +156,7 @@ export async function download(
   params: DownloadParams
 ): Promise<Blob> {
   const { blackboxUrl, chainId, secretId, signer, readClient } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   const url = `${blackboxUrl.replace(/\/$/, '')}/jobs/${encodeURIComponent(jobId)}/download`;
 
@@ -275,7 +276,7 @@ export async function deleteJob(
   params: DeleteParams
 ): Promise<void> {
   const { chainId, secretId, signer, readClient, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   const secretIdBigInt = BigInt(secretId);
 
@@ -380,7 +381,7 @@ export async function list(params: ListJobsParams): Promise<ListJobsResult> {
     blackboxUrl,
     includeExpired = false,
   } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   // secretId is ignored by the server but required in the data string format
   const dummySecretId = 0n;
@@ -512,7 +513,7 @@ export async function dataConsumption(
   params: DataConsumptionParams
 ): Promise<DataConsumption> {
   const { chainId, signer, readClient, blackboxUrl } = params;
-  const fetchFn = params.fetch ?? fetch;
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
 
   // secretId is ignored by the server but required in the data string format
   const dummySecretId = 0n;

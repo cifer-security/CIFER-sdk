@@ -138,5 +138,6 @@ After a successful create, Blackbox emails a confirmation link. The owner opens 
 ## Next steps
 
 - [Secret Management (Web2)](/docs/guides/web2/secret-management) — create secrets and set delegates
+- [Secret Transmissions](/docs/guides/web2/transmissions) — session-signed automatic ownership transfer
 - [Authentication (Web2)](/docs/guides/web2/authentication) — sessions and keys
 - [API: web2/permit](/docs/api/cifer-sdk-API-Reference/namespaces/web2/namespaces/web2/permit)

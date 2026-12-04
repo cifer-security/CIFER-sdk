@@ -5,7 +5,7 @@ This file contains complete documentation for the cifer-sdk package.
 AI agents can use this file to understand how to implement CIFER encryption
 in applications. Point your AI assistant to this file for accurate SDK usage.
 
-Generated: 2026-12-03T13:11:02.507Z
+Generated: 2026-12-04T10:28:10.884Z
 Version: 0.6.1
 Package: cifer-sdk
 
@@ -284,9 +284,10 @@ Sessions:
 
 Pass your organization's public application key when you create the instance.
 The SDK keeps it for the process and sends x-application-key on later Blackbox
-calls, including discovery. Chain RPC calls do not send it. Omit it only when
-the calls should be attributed to the default organization, cifer-hub. A key
-Blackbox does not recognize is rejected with HTTP 400.
+calls, including discovery. Chain RPC calls do not send it. createCiferSdk
+and createCiferSdkSync throw ConfigError when applicationKey is missing or
+blank, before any Blackbox call. A key Blackbox does not recognize is
+rejected with HTTP 400.
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
@@ -1944,7 +1945,7 @@ interface FlowResult<T> {
 
 interface CiferSdkConfig {
   blackboxUrl?: string;
-  applicationKey?: string; // organization public key; sent as x-application-key
+  applicationKey: string; // required organization public key; sent as x-application-key
   signer?: SignerAdapter;
   readClient?: ReadClient;
   chainOverrides?: Record<ChainId, Partial<ChainConfig>>;

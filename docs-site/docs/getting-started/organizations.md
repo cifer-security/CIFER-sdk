@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 title: Organizations
-description: Pass your organization's application key when you create the SDK instance.
+description: The application key is required when you create the SDK instance.
 ---
 
 # Organizations
 
 Blackbox records which application made each call. That application is an **organization**, and you identify it with a public **application key**.
 
-Enter the key when you create the SDK instance. Do this before any Blackbox call. The same step applies to Web2 and Web3.
+The application key is required when you create the SDK instance. Do this before any Blackbox call. The same step applies to Web2 and Web3.
 
 ```typescript
 import { createCiferSdk } from 'cifer-sdk';
@@ -31,11 +31,13 @@ The key we send back is public, it starts with `ck_`, and it is not a password. 
 
 `createCiferSdk` stores the trimmed key for the process. Later `web2.*` and `blackbox.*` calls send it as the `x-application-key` header. The discovery request to `/healthz` sends it too. Chain RPC calls do not.
 
-You do not pass the key again on each call. A later `createCiferSdk` or `createCiferSdkSync` replaces the stored key. A blank value clears it.
+You do not pass the key again on each call. A later `createCiferSdk` or `createCiferSdkSync` replaces the stored key.
 
 ## If you leave it out
 
-Omitting `applicationKey` sends no header. Blackbox then attributes the call to the default organization, `cifer-hub`.
+`createCiferSdk` and `createCiferSdkSync` throw `ConfigError` with the message `applicationKey is required` when the key is missing or blank. No Blackbox request is sent.
+
+Blackbox itself still accepts a request that arrives with no `x-application-key` header and attributes that request to `cifer-hub`. This SDK does not send that request.
 
 A key Blackbox does not recognize is rejected. The call returns HTTP 400 with `{ "error": "Unknown application key" }`, and the route does not run.
 

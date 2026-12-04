@@ -15,7 +15,7 @@ Web2 secret transmissions. The session signs. Blackbox coordinates the nodes.
 
 ### BlockNumberAtParams
 
-Defined in: [web2/base-block.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L24)
+Defined in: [web2/base-block.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L24)
 
 Inputs for `blockNumberAt`.
 
@@ -25,7 +25,7 @@ Inputs for `blockNumberAt`.
 
 > **unixTimestamp**: `number`
 
-Defined in: [web2/base-block.ts:30](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L30)
+Defined in: [web2/base-block.ts:30](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L30)
 
 Unix time in seconds.
 
@@ -35,7 +35,7 @@ Pass seconds, not `Date.now()` milliseconds.
 
 > **blackboxUrl**: `string`
 
-Defined in: [web2/base-block.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L34)
+Defined in: [web2/base-block.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L34)
 
 Blackbox URL. The helper reads `serverTime` and Base chain status from `GET /healthz`.
 
@@ -43,7 +43,7 @@ Blackbox URL. The helper reads `serverTime` and Base chain status from `GET /hea
 
 > `optional` **rpcUrl**: `string`
 
-Defined in: [web2/base-block.ts:41](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L41)
+Defined in: [web2/base-block.ts:41](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L41)
 
 JSON-RPC URL used only when Base `chainStatus` reports `isWsLive: false`.
 
@@ -54,7 +54,7 @@ A caller-supplied URL is checked with `eth_chainId` and must be Base mainnet (84
 
 > `optional` **blockTimeSeconds**: `number`
 
-Defined in: [web2/base-block.ts:47](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L47)
+Defined in: [web2/base-block.ts:47](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L47)
 
 Seconds between blocks.
 
@@ -68,7 +68,7 @@ Seconds between blocks.
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [web2/base-block.ts:49](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L49)
+Defined in: [web2/base-block.ts:49](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L49)
 
 Custom fetch implementation.
 
@@ -94,7 +94,7 @@ Custom fetch implementation.
 
 > `const` **BASE\_BLOCK\_TIME\_SECONDS**: `2` = `2`
 
-Defined in: [web2/base-block.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L13)
+Defined in: [web2/base-block.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L13)
 
 Base produces a block every 2 seconds.
 
@@ -104,7 +104,7 @@ Base produces a block every 2 seconds.
 
 > **blockNumberAt**(`params`): `Promise`\<`number`\>
 
-Defined in: [web2/base-block.ts:93](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/base-block.ts#L93)
+Defined in: [web2/base-block.ts:93](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/base-block.ts#L93)
 
 Estimate the Base block number for a unix time.
 
@@ -146,7 +146,7 @@ const blockNumber = await web2.transmission.blockNumberAt({
 
 > **setupTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/transmission.ts:195](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L195)
+Defined in: [web2/transmission.ts:195](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L195)
 
 Set up one transmission on a Web2 secret.
 
@@ -174,7 +174,7 @@ The Blackbox decision. Check `success`. A false result is not pending.
 
 > **cancelTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/transmission.ts:237](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L237)
+Defined in: [web2/transmission.ts:237](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L237)
 
 Cancel a pending transmission. Requires the owner's live session.
 
@@ -194,7 +194,7 @@ Cancel a pending transmission. Requires the owner's live session.
 
 > **approveTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/transmission.ts:242](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L242)
+Defined in: [web2/transmission.ts:242](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L242)
 
 Record this consentee's approval. Requires that consentee's live session.
 
@@ -214,7 +214,7 @@ Record this consentee's approval. Requires that consentee's live session.
 
 > **withdrawTransmission**(`params`): `Promise`\<[`TransmissionChangeResult`](../../../../../index.md#transmissionchangeresult)\>
 
-Defined in: [web2/transmission.ts:247](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L247)
+Defined in: [web2/transmission.ts:247](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L247)
 
 Remove this consentee's confirmed approval. Requires that consentee's live session.
 
@@ -234,7 +234,7 @@ Remove this consentee's confirmed approval. Requires that consentee's live sessi
 
 > **listTransmissions**(`params`): `Promise`\<[`TransmissionListResult`](../../../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/transmission.ts:302](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L302)
+Defined in: [web2/transmission.ts:302](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L302)
 
 Every pending transmission the caller set up.
 
@@ -254,7 +254,7 @@ Every pending transmission the caller set up.
 
 > **getTransmission**(`params`): `Promise`\<[`TransmissionLookupResult`](../../../../../index.md#transmissionlookupresult)\>
 
-Defined in: [web2/transmission.ts:308](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L308)
+Defined in: [web2/transmission.ts:308](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L308)
 
 The caller's pending transmission for one secret, or null.
 
@@ -274,7 +274,7 @@ The caller's pending transmission for one secret, or null.
 
 > **listTransmissionHistory**(`params`): `Promise`\<[`TransmissionListResult`](../../../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/transmission.ts:319](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L319)
+Defined in: [web2/transmission.ts:319](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L319)
 
 Pending, executed, and cancelled transmissions the caller set up.
 
@@ -294,7 +294,7 @@ Pending, executed, and cancelled transmissions the caller set up.
 
 > **listConsentTransmissions**(`params`): `Promise`\<[`TransmissionListResult`](../../../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/transmission.ts:330](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L330)
+Defined in: [web2/transmission.ts:330](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L330)
 
 Pending consent transmissions that name the caller, with `callerApproved`.
 
@@ -314,7 +314,7 @@ Pending consent transmissions that name the caller, with `callerApproved`.
 
 > **listIncomingTransmissions**(`params`): `Promise`\<[`TransmissionListResult`](../../../../../index.md#transmissionlistresult)\>
 
-Defined in: [web2/transmission.ts:340](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L340)
+Defined in: [web2/transmission.ts:340](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L340)
 
 Pending or executed transmissions that name the caller as recipient.
 
@@ -334,7 +334,7 @@ Pending or executed transmissions that name the caller as recipient.
 
 > **getTransmissionUsage**(`params`): `Promise`\<[`TransmissionUsage`](../../../../../index.md#transmissionusage)\>
 
-Defined in: [web2/transmission.ts:350](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/transmission.ts#L350)
+Defined in: [web2/transmission.ts:350](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/transmission.ts#L350)
 
 Enabled protocols, limits, used counts, and the current cycle bounds.
 

@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { createCiferSdk, createCiferSdkSync } from '../src/index.js';
+import { ConfigError } from '../src/internal/errors/index.js';
 import { configureApplicationKey, resetApplicationKeyForTests, withApplicationKey } from '../src/internal/applicationKey.js';
+import type { CiferSdkConfig, ReadClient } from '../src/types/index.js';
 
 const BLACKBOX = 'https://blackbox.example.test:3010';
 const KEY = 'ck_' + 'ab'.repeat(32);
@@ -37,5 +40,33 @@ describe('application key header', () => {
     });
     await wrapped(`${BLACKBOX}/web2/auth/register`, { method: 'POST' });
     expect(header).toBeNull();
+  });
+});
+
+describe('application key is required at creation', () => {
+  it('throws before discovery when createCiferSdk omits the key', async () => {
+    const fetchImpl: typeof fetch = async () => {
+      throw new Error('fetch should not run');
+    };
+    const config = { blackboxUrl: BLACKBOX, fetch: fetchImpl } as CiferSdkConfig;
+    await expect(createCiferSdk(config)).rejects.toMatchObject({
+      name: 'ConfigError',
+      message: 'applicationKey is required',
+    });
+    await expect(createCiferSdk(config)).rejects.toBeInstanceOf(ConfigError);
+  });
+
+  it('throws when createCiferSdk receives a blank key', async () => {
+    await expect(
+      createCiferSdk({ blackboxUrl: BLACKBOX, applicationKey: '   ' })
+    ).rejects.toThrow('applicationKey is required');
+  });
+
+  it('throws when createCiferSdkSync omits the key', () => {
+    const config = { readClient: {} as ReadClient } as CiferSdkConfig & { readClient: ReadClient };
+    expect(() => createCiferSdkSync(config)).toThrow(ConfigError);
+    expect(() => createCiferSdkSync({ ...config, applicationKey: '' })).toThrow(
+      'applicationKey is required'
+    );
   });
 });

@@ -33,7 +33,7 @@ console.log('Connected:', address);
 console.log('Supported chains:', sdk.getSupportedChainIds());
 ```
 
-`applicationKey` is your organization's public key. Blackbox uses it to attribute the calls from this instance. See [Organizations](/docs/getting-started/organizations).
+`applicationKey` is required. It is your organization's public key. Blackbox uses it to attribute the calls from this instance. Omitting it, or passing a blank value, throws `ConfigError` before any Blackbox call. See [Organizations](/docs/getting-started/organizations).
 
 ## 2. Create a Secret
 

@@ -325,9 +325,10 @@ ${SUB_SEPARATOR}
 
 Pass your organization's public application key when you create the instance.
 The SDK keeps it for the process and sends x-application-key on later Blackbox
-calls, including discovery. Chain RPC calls do not send it. Omit it only when
-the calls should be attributed to the default organization, cifer-hub. A key
-Blackbox does not recognize is rejected with HTTP 400.
+calls, including discovery. Chain RPC calls do not send it. createCiferSdk
+and createCiferSdkSync throw ConfigError when applicationKey is missing or
+blank, before any Blackbox call. A key Blackbox does not recognize is
+rejected with HTTP 400.
 
 const sdk = await createCiferSdk({
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
@@ -2009,7 +2010,7 @@ interface FlowResult<T> {
 
 interface CiferSdkConfig {
   blackboxUrl?: string;
-  applicationKey?: string; // organization public key; sent as x-application-key
+  applicationKey: string; // required organization public key; sent as x-application-key
   signer?: SignerAdapter;
   readClient?: ReadClient;
   chainOverrides?: Record<ChainId, Partial<ChainConfig>>;

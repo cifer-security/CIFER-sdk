@@ -54,7 +54,7 @@ Best for **server-side apps, backends, and traditional web apps** that don't use
 
 Both modes use the **same quantum-resistant encryption pipeline** (ML-KEM-768 + AES-GCM) under the hood. The only difference is how users authenticate and how secrets are managed.
 
-Pass your organization's application key when you create the SDK instance, in either mode. Blackbox uses that key to attribute the calls. See [Organizations](/docs/getting-started/organizations).
+`applicationKey` is required when you create the SDK instance, in either mode. Blackbox uses that key to attribute the calls. Omitting it, or passing a blank value, throws `ConfigError` before any Blackbox call. See [Organizations](/docs/getting-started/organizations).
 
 ## Architecture Overview
 
@@ -143,7 +143,7 @@ const encrypted = await client.payload.encryptPayload({
 ## Next Steps
 
 - [Installation](/docs/getting-started/installation) - Add the SDK to your project
-- [Organizations](/docs/getting-started/organizations) - Pass your application key when you create the SDK instance
+- [Organizations](/docs/getting-started/organizations) - The application key is required when you create the SDK instance
 - [Quick Start (Web3)](/docs/getting-started/quick-start) - Get up and running with wallet-based encryption
 - [Quick Start (Web2)](/docs/getting-started/quick-start-web2) - Get up and running with email + password
 - [Core Concepts](/docs/getting-started/concepts) - Understand secrets, delegation, and encryption

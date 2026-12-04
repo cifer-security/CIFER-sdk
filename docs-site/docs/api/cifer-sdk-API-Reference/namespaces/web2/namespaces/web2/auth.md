@@ -22,7 +22,7 @@ Also includes password reset and OTP resend helpers.
 
 > **register**(`params`): `Promise`\<[`RegisterResult`](../../../../../index.md#registerresult)\>
 
-Defined in: [web2/auth.ts:85](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L85)
+Defined in: [web2/auth.ts:85](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L85)
 
 Register a new Web2 principal with email and password.
 
@@ -60,7 +60,7 @@ console.log('Principal ID:', result.principalId);
 
 > **verifyEmail**(`params`): `Promise`\<[`VerifyEmailResult`](../../../../../index.md#verifyemailresult)\>
 
-Defined in: [web2/auth.ts:131](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L131)
+Defined in: [web2/auth.ts:131](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L131)
 
 Verify the email OTP sent during registration.
 
@@ -95,7 +95,7 @@ console.log('Verified:', result.emailVerified);
 
 > **registerKey**(`params`): `Promise`\<[`RegisterKeyResult`](../../../../../index.md#registerkeyresult)\>
 
-Defined in: [web2/auth.ts:188](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L188)
+Defined in: [web2/auth.ts:188](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L188)
 
 Register an Ed25519 public key and propagate the principal to cluster nodes.
 
@@ -141,7 +141,7 @@ if (result.nodeRegistrationStatus !== 'complete') {
 
 > **resendOtp**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:244](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L244)
+Defined in: [web2/auth.ts:244](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L244)
 
 Resend the email verification OTP.
 
@@ -167,7 +167,7 @@ Server message
 
 > **forgotPassword**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:272](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L272)
+Defined in: [web2/auth.ts:272](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L272)
 
 Send a password-reset OTP to a verified email.
 
@@ -193,7 +193,7 @@ Server message
 
 > **resetPassword**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:298](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L298)
+Defined in: [web2/auth.ts:298](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L298)
 
 Reset a password using the OTP from forgotPassword.
 
@@ -217,7 +217,7 @@ Server message
 
 > **verifyCredentials**(`params`): `Promise`\<[`VerifyCredentialsResult`](../../../../../index.md#verifycredentialsresult)\>
 
-Defined in: [web2/auth.ts:347](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L347)
+Defined in: [web2/auth.ts:347](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L347)
 
 Verify Web2 email + password credentials against the Blackbox principal store.
 
@@ -264,7 +264,7 @@ console.log('Principal ID:', result.principalId);
 
 > **requestAccountDeletion**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:389](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L389)
+Defined in: [web2/auth.ts:389](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L389)
 
 Step 1 of account deletion: request a deletion-confirmation OTP.
 
@@ -289,7 +289,7 @@ verified, active account. Does not throw on "no such account".
 
 > **confirmAccountDeletion**(`params`): `Promise`\<[`ConfirmAccountDeletionResult`](../../../../../index.md#confirmaccountdeletionresult)\>
 
-Defined in: [web2/auth.ts:419](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L419)
+Defined in: [web2/auth.ts:419](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L419)
 
 Step 2 of account deletion: confirm with the emailed OTP. On success the
 account is soft-deleted (dormant): hidden from all APIs but retained for
@@ -312,7 +312,7 @@ same principalId (old secrets return).
 
 > **retryNodeRegistration**(`params`): `Promise`\<[`RetryNodeRegistrationResult`](../../../../../index.md#retrynoderegistrationresult)\>
 
-Defined in: [web2/auth.ts:449](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L449)
+Defined in: [web2/auth.ts:449](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L449)
 
 Retry node registration for a principal whose initial registration
 was partial or pending.
@@ -337,7 +337,7 @@ Updated registration status
 
 > **nodeRegistrationStatus**(`principalId`, `blackboxUrl`, `options?`): `Promise`\<[`NodeRegistrationStatusResult`](../../../../../index.md#noderegistrationstatusresult)\>
 
-Defined in: [web2/auth.ts:488](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/auth.ts#L488)
+Defined in: [web2/auth.ts:488](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/auth.ts#L488)
 
 Check node registration status for a principal.
 

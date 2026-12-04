@@ -8,17 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Changed
-
-- **`applicationKey` is required** on `createCiferSdk` and `createCiferSdkSync`. Omitting it, or passing a blank value, throws `ConfigError` with `applicationKey is required` before any Blackbox call. Blackbox still accepts a request with no `x-application-key` and attributes it to `cifer-hub`.
-
 ---
 
-## [0.6.1] - 2026-12-03
+## [0.6.1] - 2026-12-04
 
 ### Added
 
-- **`applicationKey` on `createCiferSdk` and `createCiferSdkSync`** — pass your organization's public application key when you create the SDK instance. Later Blackbox calls send it as `x-application-key`. Omitting it sends no header, and Blackbox attributes those calls to `cifer-hub`. Guide: [Organizations](/docs/getting-started/organizations).
+- **`applicationKey` on `createCiferSdk` and `createCiferSdkSync`** — required. Pass your organization's public application key when you create the SDK instance. Later Blackbox calls send it as `x-application-key`. Omitting it, or passing a blank value, throws `ConfigError` with `applicationKey is required` before any Blackbox call. Guide: [Organizations](/docs/getting-started/organizations).
 - **`web2.transmission.blockNumberAt()`** — turn a unix time in seconds into a future Base block for `at_block` and `on_consent_at_block`. Reads `serverTime` and chain 8453 `lastKnownBlockNumber` from Blackbox `GET /healthz`. Calls Base only when `isWsLive` is false, using the Base `rpcUrl` from `configurations.chains` unless the caller passes one. A caller RPC URL must report chain id 8453.
 
 ---

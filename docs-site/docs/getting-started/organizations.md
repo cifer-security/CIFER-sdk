@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 title: Organizations
-description: Pass your organization's application key when you create the SDK instance.
+description: The application key is required when you create the SDK instance.
 ---
 
 # Organizations
 
 Blackbox records which application made each call. That application is an **organization**, and you identify it with a public **application key**.
 
-Enter the key when you create the SDK instance. Do this before any Blackbox call. The same step applies to Web2 and Web3.
+The application key is required when you create the SDK instance. Do this before any Blackbox call. The same step applies to Web2 and Web3.
 
 ```typescript
 import { createCiferSdk } from 'cifer-sdk';

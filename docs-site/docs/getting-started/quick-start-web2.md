@@ -33,7 +33,7 @@ const client = web2.createClient({
 console.log('SDK ready');
 ```
 
-`applicationKey` is your organization's public key. Blackbox uses it to attribute the calls from this instance. See [Organizations](/docs/getting-started/organizations).
+`applicationKey` is required. It is your organization's public key. Blackbox uses it to attribute the calls from this instance. Omitting it, or passing a blank value, throws `ConfigError` before any Blackbox call. See [Organizations](/docs/getting-started/organizations).
 
 :::tip Web2 Client
 `web2.createClient()` stores `blackboxUrl`, `readClient`, and your session internally so you don't need to pass them on every call. This is the recommended way to use Web2 mode.

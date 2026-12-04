@@ -16,7 +16,7 @@ Web2 permit requests (rotate, transfer, delegate) using the V2 Blackbox create c
 
 > **requestPermit**(`params`): `Promise`\<[`RequestPermitResult`](../../../../../index.md#requestpermitresult)\>
 
-Defined in: [web2/permit.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/d062c662193abc462168ce3012df29d1836c2aaa/src/web2/permit.ts#L114)
+Defined in: [web2/permit.ts:114](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/permit.ts#L114)
 
 Request a permit for key rotation, secret transfer, or delegation.
 

@@ -34,7 +34,7 @@ import type { StoredEd25519Signer } from "./ed25519"
 const DEFAULT_BLACKBOX_URL = "https://blackbox.cifersecurity.com"
 // const DEFAULT_BLACKBOX_URL = "http://localhost:3010"
 
-/** Blank key attributes calls to the default organization, cifer-hub. */
+/** Empty until the user enters the organization application key. */
 const DEFAULT_APPLICATION_KEY = ""
 
 const inputClassName =
@@ -55,7 +55,7 @@ interface Web2ContextValue {
   /** The Blackbox URL used for the current SDK instance */
   blackboxUrl: string
 
-  /** The application key used for the current SDK instance (blank = cifer-hub) */
+  /** The application key used for the current SDK instance */
   applicationKey: string
 
   /** The registered principal ID (set after registration) */
@@ -155,7 +155,7 @@ export function Web2Provider({ children }: { children: React.ReactNode }) {
       setApplicationKey(key)
       setSdk(sdkInstance)
       setConnected(true)
-      log(key ? "SDK initialized with application key" : "SDK initialized with a blank application key")
+      log("SDK initialized with application key")
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       setSdkError(msg)
@@ -251,7 +251,7 @@ export function Web2Provider({ children }: { children: React.ReactNode }) {
             </h1>
             <p className="text-sm text-zinc-400 mb-6">
               Confirm the Blackbox URL and application key before the example
-              creates the SDK. A blank key uses cifer-hub.
+              creates the SDK. The application key is required.
             </p>
 
             <label className="block text-xs font-medium text-zinc-500 mb-1">
@@ -271,7 +271,7 @@ export function Web2Provider({ children }: { children: React.ReactNode }) {
             <input
               value={draftKey}
               onChange={(event) => setDraftKey(event.target.value)}
-              placeholder="blank uses cifer-hub"
+              placeholder="ck_your_organization_key"
               className={`${inputClassName} mb-4 font-mono`}
               autoComplete="off"
               spellCheck={false}

@@ -333,6 +333,12 @@ export interface CiferSdk {
   refreshDiscovery(): Promise<void>;
 }
 
+function requireApplicationKey(applicationKey: string | undefined): void {
+  if (typeof applicationKey !== 'string' || applicationKey.trim().length === 0) {
+    throw new ConfigError('applicationKey is required');
+  }
+}
+
 /**
  * Create a CIFER SDK instance with automatic discovery.
  *
@@ -342,6 +348,7 @@ export interface CiferSdk {
  * @param config - SDK configuration options
  * @returns A promise resolving to the configured SDK instance
  *
+ * @throws {@link ConfigError} When `applicationKey` is missing or blank
  * @throws {@link ConfigError} When neither blackboxUrl nor readClient is provided
  * @throws {@link DiscoveryError} When discovery fails
  *
@@ -370,6 +377,7 @@ export interface CiferSdk {
  * @public
  */
 export async function createCiferSdk(config: CiferSdkConfig): Promise<CiferSdk> {
+  requireApplicationKey(config.applicationKey);
   configureApplicationKey({ applicationKey: config.applicationKey, blackboxUrl: config.blackboxUrl });
   const fetchFn = withApplicationKey(config.fetch ?? globalThis.fetch.bind(globalThis));
   const log = config.logger ?? (() => {});
@@ -468,7 +476,7 @@ export async function createCiferSdk(config: CiferSdkConfig): Promise<CiferSdk> 
  * @param config - SDK configuration (must include readClient)
  * @returns The configured SDK instance
  *
- * @throws {@link ConfigError} When required configuration is missing
+ * @throws {@link ConfigError} When `applicationKey` is missing or blank, or other required configuration is missing
  *
  * @example
  * ```typescript
@@ -492,6 +500,7 @@ export function createCiferSdkSync(
     readClient: ReadClient;
   }
 ): CiferSdk {
+  requireApplicationKey(config.applicationKey);
   configureApplicationKey({ applicationKey: config.applicationKey, blackboxUrl: config.blackboxUrl });
   const sdk: CiferSdk = {
     keyManagement: keyManagementNs,

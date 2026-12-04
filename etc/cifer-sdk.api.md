@@ -450,7 +450,7 @@ export interface CiferSdk {
 
 // @public
 export interface CiferSdkConfig {
-    applicationKey?: string;
+    applicationKey: string;
     blackboxUrl?: string;
     chainOverrides?: Record<ChainId, Partial<ChainConfig>>;
     discoveryCacheTtlMs?: number;

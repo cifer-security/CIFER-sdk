@@ -136,16 +136,16 @@ export interface CiferSdkConfig {
    * Public application key for the organization making Blackbox calls.
    *
    * @remarks
-   * Pass your organization's key to `createCiferSdk` or `createCiferSdkSync`
-   * before any Blackbox call. The SDK keeps it for the process and sends
-   * `x-application-key` on later Blackbox requests, including discovery.
-   * Chain RPC calls do not send it.
+   * Required by `createCiferSdk` and `createCiferSdkSync`. A missing or blank
+   * value throws `ConfigError` before any Blackbox call. The SDK trims
+   * the key, keeps it for the process, and sends `x-application-key` on later
+   * Blackbox requests, including discovery. Chain RPC calls do not send it.
    *
-   * When omitted or blank, those requests send no application header and
-   * Blackbox attributes them to the `cifer-hub` organization. A key Blackbox
-   * does not recognize is rejected.
+   * A key Blackbox does not recognize is rejected. Blackbox still accepts a
+   * request that arrives with no application header and attributes it to
+   * `cifer-hub`. This SDK does not send that request.
    */
-  applicationKey?: string;
+  applicationKey: string;
 
   /**
    * Default signer adapter to use for signing operations.

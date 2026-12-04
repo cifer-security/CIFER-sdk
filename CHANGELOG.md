@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`applicationKey` is required** on `createCiferSdk` and `createCiferSdkSync`. Omitting it, or passing a blank value, throws `ConfigError` with `applicationKey is required` before any Blackbox call. Blackbox still accepts a request with no `x-application-key` and attributes it to `cifer-hub`.
+
 ---
 
 ## [0.6.1] - 2026-12-03

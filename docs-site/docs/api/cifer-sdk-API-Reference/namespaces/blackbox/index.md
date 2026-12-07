@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.1**](../../../index.md)
+[**cifer-sdk API Reference v0.6.4**](../../../index.md)
 
 ***
 

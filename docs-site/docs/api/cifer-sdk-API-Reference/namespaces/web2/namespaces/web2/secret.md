@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.4**](../../../../../index.md)
 
 ***
 
@@ -16,7 +16,7 @@ Web2 secret creation and listing
 
 > **createSecret**(`params`): `Promise`\<[`CreateWeb2SecretResult`](../../../../../index.md#createweb2secretresult)\>
 
-Defined in: [web2/secret.ts:46](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/secret.ts#L46)
+Defined in: [web2/secret.ts:69](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/web2/secret.ts#L69)
 
 Create a new Web2 secret.
 
@@ -36,6 +36,10 @@ Secret creation parameters
 
 Created secret info
 
+#### Throws
+
+[SecretOwnershipLimitError](../../../../../index.md#secretownershiplimiterror) when the principal already owns 30 secrets
+
 #### Example
 
 ```typescript
@@ -52,7 +56,7 @@ console.log('Secret ID:', result.secretId);
 
 > **listSecrets**(`params`): `Promise`\<[`ListWeb2SecretsResult`](../../../../../index.md#listweb2secretsresult)\>
 
-Defined in: [web2/secret.ts:104](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/secret.ts#L104)
+Defined in: [web2/secret.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/web2/secret.ts#L120)
 
 List all Web2 secrets for the current principal.
 

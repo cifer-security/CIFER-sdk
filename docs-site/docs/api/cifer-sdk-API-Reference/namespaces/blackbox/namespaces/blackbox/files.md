@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.4**](../../../../../index.md)
 
 ***
 
@@ -17,7 +17,7 @@ polled for status and downloaded when complete.
 
 ### FileJobResult
 
-Defined in: [blackbox/files.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L24)
+Defined in: [blackbox/files.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L24)
 
 Result of starting a file encryption/decryption job
 
@@ -27,7 +27,7 @@ Result of starting a file encryption/decryption job
 
 > **jobId**: `string`
 
-Defined in: [blackbox/files.ts:26](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L26)
+Defined in: [blackbox/files.ts:26](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L26)
 
 The job ID for polling and download
 
@@ -35,7 +35,7 @@ The job ID for polling and download
 
 > **message**: `string`
 
-Defined in: [blackbox/files.ts:28](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L28)
+Defined in: [blackbox/files.ts:28](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L28)
 
 Success message
 
@@ -43,7 +43,7 @@ Success message
 
 ### FileOperationParams
 
-Defined in: [blackbox/files.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L34)
+Defined in: [blackbox/files.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L34)
 
 Parameters for file operations
 
@@ -53,7 +53,7 @@ Parameters for file operations
 
 > **chainId**: `number`
 
-Defined in: [blackbox/files.ts:36](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L36)
+Defined in: [blackbox/files.ts:36](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L36)
 
 Chain ID where the secret exists
 
@@ -61,7 +61,7 @@ Chain ID where the secret exists
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/files.ts:38](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L38)
+Defined in: [blackbox/files.ts:38](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L38)
 
 Secret ID to use
 
@@ -69,7 +69,7 @@ Secret ID to use
 
 > **file**: `Blob` \| `File`
 
-Defined in: [blackbox/files.ts:40](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L40)
+Defined in: [blackbox/files.ts:40](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L40)
 
 The file to process
 
@@ -77,7 +77,7 @@ The file to process
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/files.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L42)
+Defined in: [blackbox/files.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L42)
 
 Signer for authentication
 
@@ -85,7 +85,7 @@ Signer for authentication
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/files.ts:44](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L44)
+Defined in: [blackbox/files.ts:44](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L44)
 
 Read client for fetching block numbers
 
@@ -93,7 +93,7 @@ Read client for fetching block numbers
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/files.ts:46](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L46)
+Defined in: [blackbox/files.ts:46](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L46)
 
 Blackbox URL
 
@@ -101,7 +101,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/files.ts:48](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L48)
+Defined in: [blackbox/files.ts:48](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L48)
 
 Custom fetch implementation
 
@@ -125,7 +125,7 @@ Custom fetch implementation
 
 ### DecryptExistingFileParams
 
-Defined in: [blackbox/files.ts:271](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L271)
+Defined in: [blackbox/files.ts:271](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L271)
 
 Parameters for decrypting an existing encrypted file
 
@@ -135,7 +135,7 @@ Parameters for decrypting an existing encrypted file
 
 > **chainId**: `number`
 
-Defined in: [blackbox/files.ts:273](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L273)
+Defined in: [blackbox/files.ts:273](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L273)
 
 Chain ID where the secret exists
 
@@ -143,7 +143,7 @@ Chain ID where the secret exists
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/files.ts:275](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L275)
+Defined in: [blackbox/files.ts:275](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L275)
 
 Secret ID used for the original encryption
 
@@ -151,7 +151,7 @@ Secret ID used for the original encryption
 
 > **encryptJobId**: `string`
 
-Defined in: [blackbox/files.ts:277](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L277)
+Defined in: [blackbox/files.ts:277](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L277)
 
 Job ID of the completed encrypt job
 
@@ -159,7 +159,7 @@ Job ID of the completed encrypt job
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/files.ts:279](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L279)
+Defined in: [blackbox/files.ts:279](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L279)
 
 Signer for authentication (must be owner or delegate)
 
@@ -167,7 +167,7 @@ Signer for authentication (must be owner or delegate)
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/files.ts:281](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L281)
+Defined in: [blackbox/files.ts:281](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L281)
 
 Read client for fetching block numbers
 
@@ -175,7 +175,7 @@ Read client for fetching block numbers
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/files.ts:283](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L283)
+Defined in: [blackbox/files.ts:283](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L283)
 
 Blackbox URL
 
@@ -183,7 +183,7 @@ Blackbox URL
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/files.ts:285](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L285)
+Defined in: [blackbox/files.ts:285](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L285)
 
 Custom fetch implementation
 
@@ -209,7 +209,7 @@ Custom fetch implementation
 
 > **encryptFile**(`params`): `Promise`\<[`FileJobResult`](#filejobresult)\>
 
-Defined in: [blackbox/files.ts:88](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L88)
+Defined in: [blackbox/files.ts:88](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L88)
 
 Encrypt a file using the blackbox API
 
@@ -265,7 +265,7 @@ const encryptedBlob = await download(job.jobId, { blackboxUrl });
 
 > **decryptFile**(`params`): `Promise`\<[`FileJobResult`](#filejobresult)\>
 
-Defined in: [blackbox/files.ts:191](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L191)
+Defined in: [blackbox/files.ts:191](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L191)
 
 Decrypt a file using the blackbox API
 
@@ -309,7 +309,7 @@ const job = await decryptFile({
 
 > **decryptExistingFile**(`params`): `Promise`\<[`FileJobResult`](#filejobresult)\>
 
-Defined in: [blackbox/files.ts:310](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/files.ts#L310)
+Defined in: [blackbox/files.ts:310](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/files.ts#L310)
 
 Decrypt an existing encrypted file without re-uploading
 

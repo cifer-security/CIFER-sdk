@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.4**](../../../../../index.md)
 
 ***
 
@@ -20,7 +20,7 @@ Provides two session modes:
 
 > **getSessionStatus**(`params`): `Promise`\<[`GetSessionStatusResult`](../../../../../index.md#getsessionstatusresult)\>
 
-Defined in: [web2/session.ts:135](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/session.ts#L135)
+Defined in: [web2/session.ts:135](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/web2/session.ts#L135)
 
 Check whether the session wallet is still active on the blackbox.
 
@@ -60,7 +60,7 @@ console.log(status.expiresAt);
 
 > **createManagedSession**(`params`): `Promise`\<[`Web2Session`](../../../../../index.md#web2session)\>
 
-Defined in: [web2/session.ts:203](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/session.ts#L203)
+Defined in: [web2/session.ts:203](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/web2/session.ts#L203)
 
 Create a managed Web2 session.
 
@@ -108,7 +108,7 @@ const encrypted = await web2.blackbox.payload.encryptPayload({
 
 > **useExistingSessionKey**(`params`): [`Web2Session`](../../../../../index.md#web2session)
 
-Defined in: [web2/session.ts:300](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/web2/session.ts#L300)
+Defined in: [web2/session.ts:300](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/web2/session.ts#L300)
 
 Use an existing session key for Web2 authentication.
 

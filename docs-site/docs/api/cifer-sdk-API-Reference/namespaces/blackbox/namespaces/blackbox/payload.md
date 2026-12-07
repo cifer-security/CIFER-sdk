@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.1**](../../../../../index.md)
+[**cifer-sdk API Reference v0.6.4**](../../../../../index.md)
 
 ***
 
@@ -14,7 +14,7 @@ Payload encryption and decryption via the blackbox API
 
 ### EncryptPayloadResult
 
-Defined in: [blackbox/payload.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L24)
+Defined in: [blackbox/payload.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L24)
 
 Result of encrypting a payload
 
@@ -24,7 +24,7 @@ Result of encrypting a payload
 
 > **cifer**: `string`
 
-Defined in: [blackbox/payload.ts:26](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L26)
+Defined in: [blackbox/payload.ts:26](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L26)
 
 The CIFER envelope (ML-KEM ciphertext + AES-GCM tag)
 
@@ -32,7 +32,7 @@ The CIFER envelope (ML-KEM ciphertext + AES-GCM tag)
 
 > **encryptedMessage**: `string`
 
-Defined in: [blackbox/payload.ts:28](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L28)
+Defined in: [blackbox/payload.ts:28](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L28)
 
 The AES-encrypted message
 
@@ -40,7 +40,7 @@ The AES-encrypted message
 
 > **chainId**: `number`
 
-Defined in: [blackbox/payload.ts:30](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L30)
+Defined in: [blackbox/payload.ts:30](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L30)
 
 Chain ID used
 
@@ -48,7 +48,7 @@ Chain ID used
 
 > **secretId**: `bigint`
 
-Defined in: [blackbox/payload.ts:32](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L32)
+Defined in: [blackbox/payload.ts:32](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L32)
 
 Secret ID used
 
@@ -56,7 +56,7 @@ Secret ID used
 
 > **outputFormat**: [`OutputFormat`](../../../../../index.md#outputformat)
 
-Defined in: [blackbox/payload.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L34)
+Defined in: [blackbox/payload.ts:34](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L34)
 
 Output format used
 
@@ -64,7 +64,7 @@ Output format used
 
 ### DecryptPayloadResult
 
-Defined in: [blackbox/payload.ts:40](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L40)
+Defined in: [blackbox/payload.ts:40](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L40)
 
 Result of decrypting a payload
 
@@ -74,7 +74,7 @@ Result of decrypting a payload
 
 > **decryptedMessage**: `string`
 
-Defined in: [blackbox/payload.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L42)
+Defined in: [blackbox/payload.ts:42](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L42)
 
 The decrypted plaintext message
 
@@ -82,7 +82,7 @@ The decrypted plaintext message
 
 ### EncryptPayloadParams
 
-Defined in: [blackbox/payload.ts:48](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L48)
+Defined in: [blackbox/payload.ts:48](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L48)
 
 Parameters for encrypting a payload
 
@@ -92,7 +92,7 @@ Parameters for encrypting a payload
 
 > **chainId**: `number`
 
-Defined in: [blackbox/payload.ts:50](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L50)
+Defined in: [blackbox/payload.ts:50](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L50)
 
 Chain ID where the secret exists
 
@@ -100,7 +100,7 @@ Chain ID where the secret exists
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/payload.ts:52](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L52)
+Defined in: [blackbox/payload.ts:52](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L52)
 
 Secret ID to use for encryption
 
@@ -108,7 +108,7 @@ Secret ID to use for encryption
 
 > **plaintext**: `string`
 
-Defined in: [blackbox/payload.ts:54](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L54)
+Defined in: [blackbox/payload.ts:54](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L54)
 
 The plaintext to encrypt
 
@@ -116,7 +116,7 @@ The plaintext to encrypt
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/payload.ts:56](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L56)
+Defined in: [blackbox/payload.ts:56](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L56)
 
 Signer for authentication
 
@@ -124,7 +124,7 @@ Signer for authentication
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/payload.ts:58](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L58)
+Defined in: [blackbox/payload.ts:58](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L58)
 
 Read client for fetching block numbers
 
@@ -132,7 +132,7 @@ Read client for fetching block numbers
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/payload.ts:60](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L60)
+Defined in: [blackbox/payload.ts:60](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L60)
 
 Blackbox URL
 
@@ -140,7 +140,7 @@ Blackbox URL
 
 > `optional` **outputFormat**: [`OutputFormat`](../../../../../index.md#outputformat)
 
-Defined in: [blackbox/payload.ts:62](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L62)
+Defined in: [blackbox/payload.ts:62](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L62)
 
 Output format (default: 'hex')
 
@@ -148,7 +148,7 @@ Output format (default: 'hex')
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/payload.ts:64](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L64)
+Defined in: [blackbox/payload.ts:64](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L64)
 
 Custom fetch implementation
 
@@ -172,7 +172,7 @@ Custom fetch implementation
 
 ### DecryptPayloadParams
 
-Defined in: [blackbox/payload.ts:180](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L180)
+Defined in: [blackbox/payload.ts:180](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L180)
 
 Parameters for decrypting a payload
 
@@ -182,7 +182,7 @@ Parameters for decrypting a payload
 
 > **chainId**: `number`
 
-Defined in: [blackbox/payload.ts:182](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L182)
+Defined in: [blackbox/payload.ts:182](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L182)
 
 Chain ID where the secret exists
 
@@ -190,7 +190,7 @@ Chain ID where the secret exists
 
 > **secretId**: `number` \| `bigint`
 
-Defined in: [blackbox/payload.ts:184](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L184)
+Defined in: [blackbox/payload.ts:184](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L184)
 
 Secret ID used for encryption
 
@@ -198,7 +198,7 @@ Secret ID used for encryption
 
 > **encryptedMessage**: `string`
 
-Defined in: [blackbox/payload.ts:186](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L186)
+Defined in: [blackbox/payload.ts:186](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L186)
 
 The encrypted message (from encrypt result or on-chain logs)
 
@@ -206,7 +206,7 @@ The encrypted message (from encrypt result or on-chain logs)
 
 > **cifer**: `string`
 
-Defined in: [blackbox/payload.ts:188](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L188)
+Defined in: [blackbox/payload.ts:188](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L188)
 
 The CIFER envelope (from encrypt result or on-chain logs)
 
@@ -214,7 +214,7 @@ The CIFER envelope (from encrypt result or on-chain logs)
 
 > **signer**: [`SignerAdapter`](../../../../../index.md#signeradapter)
 
-Defined in: [blackbox/payload.ts:190](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L190)
+Defined in: [blackbox/payload.ts:190](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L190)
 
 Signer for authentication (must be owner or delegate)
 
@@ -222,7 +222,7 @@ Signer for authentication (must be owner or delegate)
 
 > **readClient**: [`ReadClient`](../../../../../index.md#readclient-1)
 
-Defined in: [blackbox/payload.ts:192](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L192)
+Defined in: [blackbox/payload.ts:192](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L192)
 
 Read client for fetching block numbers
 
@@ -230,7 +230,7 @@ Read client for fetching block numbers
 
 > **blackboxUrl**: `string`
 
-Defined in: [blackbox/payload.ts:194](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L194)
+Defined in: [blackbox/payload.ts:194](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L194)
 
 Blackbox URL
 
@@ -238,7 +238,7 @@ Blackbox URL
 
 > `optional` **inputFormat**: [`InputFormat`](../../../../../index.md#inputformat)
 
-Defined in: [blackbox/payload.ts:196](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L196)
+Defined in: [blackbox/payload.ts:196](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L196)
 
 Input format (default: 'hex')
 
@@ -246,7 +246,7 @@ Input format (default: 'hex')
 
 > `optional` **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [blackbox/payload.ts:198](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L198)
+Defined in: [blackbox/payload.ts:198](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L198)
 
 Custom fetch implementation
 
@@ -272,7 +272,7 @@ Custom fetch implementation
 
 > **encryptPayload**(`params`): `Promise`\<[`EncryptPayloadResult`](#encryptpayloadresult)\>
 
-Defined in: [blackbox/payload.ts:91](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L91)
+Defined in: [blackbox/payload.ts:91](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L91)
 
 Encrypt a payload using the blackbox API
 
@@ -315,7 +315,7 @@ console.log('Encrypted message:', result.encryptedMessage);
 
 > **decryptPayload**(`params`): `Promise`\<[`DecryptPayloadResult`](#decryptpayloadresult)\>
 
-Defined in: [blackbox/payload.ts:228](https://github.com/cifer-security/CIFER-sdk/blob/7210c3ee1d2c7cdb09adb3d3abcff6485d9dfc36/src/blackbox/payload.ts#L228)
+Defined in: [blackbox/payload.ts:228](https://github.com/cifer-security/CIFER-sdk/blob/9bb95adcc0d7a83f938817963bbc889d208818f2/src/blackbox/payload.ts#L228)
 
 Decrypt a payload using the blackbox API
 

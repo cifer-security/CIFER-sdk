@@ -2,3 +2,4 @@
 .env*.local
 .superpowers/
 scripts/live-transmissions-report.json
+.env*

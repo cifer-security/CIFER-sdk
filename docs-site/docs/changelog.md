@@ -16,6 +16,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.6.2] - 2026-12-07
+
+### Changed
+
+- Package homepage is [https://cifer.network/](https://cifer.network/).
+
+---
+
 ## [0.6.1] - 2026-12-04
 
 ### Added

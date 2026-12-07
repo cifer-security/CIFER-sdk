@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`SecretOwnershipLimitError`** — `web2.secret.createSecret()` throws this when blackbox returns 403 because the principal already owns 30 secrets. Catch it with `isSecretOwnershipLimitError()`. Transfers and transmissions are not limited by this error.
+
 ---
 
 ## [0.6.2] - 2026-12-07

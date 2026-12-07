@@ -357,6 +357,43 @@ export class SecretNotReadyError extends BlackboxError {
   }
 }
 
+/**
+ * Maximum number of Web2 secrets one principal may own.
+ *
+ * @remarks
+ * Registration of a new secret fails at this count. Transfers and
+ * transmissions can still move ownership past it.
+ *
+ * @public
+ */
+export const WEB2_MAX_OWNED_SECRETS = 30;
+
+/**
+ * Error thrown when Web2 secret creation is refused because the principal
+ * already owns {@link WEB2_MAX_OWNED_SECRETS} secrets.
+ *
+ * @public
+ */
+export class SecretOwnershipLimitError extends BlackboxError {
+  /** The owned-secret cap that was reached */
+  readonly maxOwnedSecrets = WEB2_MAX_OWNED_SECRETS;
+
+  /**
+   * @param message - Error message from blackbox
+   * @param options - HTTP status and endpoint
+   */
+  constructor(
+    message = `Principal already owns the maximum of ${WEB2_MAX_OWNED_SECRETS} secrets`,
+    options?: { statusCode?: number; endpoint?: string }
+  ) {
+    super(message, {
+      statusCode: options?.statusCode ?? 403,
+      endpoint: options?.endpoint ?? '/web2/secret',
+    });
+    this.name = 'SecretOwnershipLimitError';
+  }
+}
+
 // ============================================================================
 // Key Management Errors
 // ============================================================================
@@ -767,6 +804,20 @@ export function isSecretNotReadyError(
   error: unknown
 ): error is SecretNotReadyError {
   return error instanceof SecretNotReadyError;
+}
+
+/**
+ * Check if Web2 secret creation was refused because the owner is at the cap.
+ *
+ * @param error - The error to check
+ * @returns `true` if the error is an instance of {@link SecretOwnershipLimitError}
+ *
+ * @public
+ */
+export function isSecretOwnershipLimitError(
+  error: unknown
+): error is SecretOwnershipLimitError {
+  return error instanceof SecretOwnershipLimitError;
 }
 
 /**

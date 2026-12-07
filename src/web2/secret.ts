@@ -12,7 +12,7 @@ import type {
 } from '../types/web2.js';
 import { withApplicationKey } from '../internal/applicationKey.js';
 import { signDataString } from '../internal/auth/signer.js';
-import { BlackboxError } from '../internal/errors/index.js';
+import { BlackboxError, SecretOwnershipLimitError } from '../internal/errors/index.js';
 
 // ============================================================================
 // Internal helpers
@@ -20,6 +20,28 @@ import { BlackboxError } from '../internal/errors/index.js';
 
 function normalizeUrl(blackboxUrl: string): string {
   return blackboxUrl.replace(/\/$/, '');
+}
+
+function readErrorMessage(errorBody: Record<string, unknown>): string | undefined {
+  if (typeof errorBody.error === 'string' && errorBody.error) return errorBody.error;
+  if (typeof errorBody.message === 'string' && errorBody.message) return errorBody.message;
+  const errors = errorBody.errors;
+  if (!Array.isArray(errors) || errors.length === 0) return undefined;
+  const first = errors[0];
+  if (!first || typeof first !== 'object' || !('message' in first)) return undefined;
+  const message = (first as { message?: unknown }).message;
+  return typeof message === 'string' && message ? message : undefined;
+}
+
+function throwCreateSecretError(status: number, errorBody: Record<string, unknown>): never {
+  const message = readErrorMessage(errorBody);
+  if (status === 403 && message?.includes('maximum of 30 secrets')) {
+    throw new SecretOwnershipLimitError(message, { statusCode: status, endpoint: '/web2/secret' });
+  }
+  throw new BlackboxError(message || `Secret creation failed with status ${status}`, {
+    statusCode: status,
+    endpoint: '/web2/secret',
+  });
 }
 
 // ============================================================================
@@ -33,6 +55,7 @@ function normalizeUrl(blackboxUrl: string): string {
  *
  * @param params - Secret creation parameters
  * @returns Created secret info
+ * @throws {@link SecretOwnershipLimitError} when the principal already owns 30 secrets
  *
  * @example
  * ```typescript
@@ -71,14 +94,7 @@ export async function createSecret(
 
   if (!response.ok) {
     const errorBody = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    const msg =
-      (errorBody.error as string) ||
-      (errorBody.message as string) ||
-      `Secret creation failed with status ${response.status}`;
-    throw new BlackboxError(msg, {
-      statusCode: response.status,
-      endpoint: '/web2/secret',
-    });
+    throwCreateSecretError(response.status, errorBody);
   }
 
   return (await response.json()) as CreateWeb2SecretResult;

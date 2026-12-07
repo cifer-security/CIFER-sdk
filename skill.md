@@ -1612,6 +1612,7 @@ try {
 |-------|-------|----------|
 | "Block number is too old" | RPC issues | SDK auto-retries 3x; check RPC reliability; minimize delay between signing and API call |
 | "Secret is syncing" | Key generation in progress | Wait 30-60s; use `isSecretReady()` or `createSecretAndWaitReady` flow |
+| "Principal already owns the maximum of 30 secrets" | Web2 `createSecret()` refused because the principal owns 30 secrets | Catch `SecretOwnershipLimitError`. Transfers and transmissions can still change ownership |
 | "Signature verification failed" | Wrong signing method | Use EIP-191 `personal_sign` (not `eth_sign` or typed data) |
 | "Not authorized" | Not owner/delegate | Check with `isAuthorized()` |
 | "No active Web2 session" | Session not created or expired | Call `createManagedSession()` or pass session explicitly |

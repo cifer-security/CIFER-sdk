@@ -1293,6 +1293,9 @@ export function isCiferError(error: unknown): error is CiferError;
 export function isSecretNotReadyError(error: unknown): error is SecretNotReadyError;
 
 // @public
+export function isSecretOwnershipLimitError(error: unknown): error is SecretOwnershipLimitError;
+
+// @public
 function isSecretReady(params: ReadParams, secretId: bigint): Promise<boolean>;
 
 // @public
@@ -1901,6 +1904,15 @@ export class SecretNotReadyError extends BlackboxError {
 }
 
 // @public
+export class SecretOwnershipLimitError extends BlackboxError {
+    constructor(message?: string, options?: {
+        statusCode?: number;
+        endpoint?: string;
+    });
+    readonly maxOwnedSecrets = 30;
+}
+
+// @public
 export const SECRETS_CONTROLLER_ABI: readonly [{
     readonly type: "function";
     readonly name: "secretCreationFee";
@@ -2432,6 +2444,9 @@ declare namespace web2 {
 
 // @public
 export const WEB2_CHAIN_ID: -1;
+
+// @public
+export const WEB2_MAX_OWNED_SECRETS = 30;
 
 // @public
 export class Web2AuthError extends Web2Error {

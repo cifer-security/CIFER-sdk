@@ -1,6 +1,10 @@
+import { createDecipheriv, hkdfSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { MlKem768 } from 'mlkem';
+import { EncryptionError } from '../src/internal/errors/index.js';
 import { deriveAesKeyAndIv } from '../src/local/derive.js';
 import { bytesToBase64, bytesToPrefixedHex, base64ToBytes } from '../src/local/encoding.js';
+import { encryptPayload } from '../src/local/encrypt.js';
 
 describe('local encoding and HKDF', () => {
   it('matches the Blackbox HKDF vector for 32 bytes of 0x11', () => {
@@ -17,11 +21,6 @@ describe('local encoding and HKDF', () => {
     expect(base64ToBytes(bytesToBase64(bytes))).toEqual(bytes);
   });
 });
-
-import { createDecipheriv, hkdfSync } from 'node:crypto';
-import { MlKem768 } from 'mlkem';
-import { EncryptionError } from '../src/internal/errors/index.js';
-import { encryptPayload } from '../src/local/encrypt.js';
 
 const KEM_CIPHERTEXT_BYTES = 1088;
 const CIFER_BYTES = 1104;
@@ -82,5 +81,13 @@ describe('local payload encrypt', () => {
 
   it('rejects a public key that is not 1184 bytes', async () => {
     await expect(encryptPayload({ publicKey: Buffer.from([1, 2, 3]).toString('base64'), plaintext: 'x' })).rejects.toBeInstanceOf(EncryptionError);
+  });
+
+  it('rejects a 1184-byte key that fails encapsulation', async () => {
+    const publicKey = Buffer.alloc(1184, 0xff).toString('base64');
+    await expect(encryptPayload({ publicKey, plaintext: 'x' })).rejects.toMatchObject({
+      name: 'EncryptionError',
+      message: 'Encryption failed',
+    });
   });
 });

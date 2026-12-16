@@ -41,7 +41,13 @@ export async function encryptUtf8(publicKey: string, plaintext: string): Promise
   }
 
   const kem = new MlKem768();
-  const [kemCiphertext, sharedSecret] = await kem.encap(recipientPublicKey);
+  let kemCiphertext: Uint8Array;
+  let sharedSecret: Uint8Array;
+  try {
+    [kemCiphertext, sharedSecret] = await kem.encap(recipientPublicKey);
+  } catch (err) {
+    throw new EncryptionError('Encryption failed', err instanceof Error ? err : undefined);
+  }
   const { aesKey, iv } = deriveAesKeyAndIv(sharedSecret);
   const sealed = gcm(aesKey, iv).encrypt(new TextEncoder().encode(plaintext));
   const tagOffset = sealed.length - AUTH_TAG_BYTES;

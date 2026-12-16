@@ -1076,3 +1076,10 @@ export interface V2ResetPasswordParams {
   blackboxUrl: string;
   fetch?: typeof fetch;
 }
+
+/** @public */
+export interface V2DeleteAccountParams {
+  session: Web2Session;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}

@@ -6,6 +6,7 @@
 
 import type {
   CustodyKeyResult,
+  V2DeleteAccountParams,
   V2ForgotPasswordParams,
   V2LoginParams,
   V2RegisterParams,
@@ -13,6 +14,8 @@ import type {
   V2ResetPasswordParams,
   V2VerifyEmailParams,
 } from '../types/web2.js';
+import { WEB2_CHAIN_ID } from '../types/common.js';
+import { signDataString } from '../internal/auth/signer.js';
 import { withApplicationKey } from '../internal/applicationKey.js';
 import { Web2AuthError } from '../internal/errors/index.js';
 
@@ -178,4 +181,24 @@ export async function resetPassword(params: V2ResetPasswordParams): Promise<Cust
     await handleErrorResponse(response, '/web2/v2/auth/reset-password');
   }
   return readCustodyKey(await response.json());
+}
+
+export async function deleteAccount(
+  params: V2DeleteAccountParams
+): Promise<{ success: true; message: string }> {
+  await params.session.ensureValid();
+  const sessionAddress = await params.session.signer.getAddress();
+  const data = `${WEB2_CHAIN_ID}_${params.session.principalId}_${sessionAddress}_${Date.now()}`;
+  const signed = await signDataString(data, params.session.signer);
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/delete-account`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: signed.data, signature: signed.signature }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/delete-account');
+  }
+  const body = (await response.json()) as { success: true; message: string };
+  return { success: body.success, message: body.message };
 }

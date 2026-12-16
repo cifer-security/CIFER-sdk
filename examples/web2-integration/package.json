@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint .",
     "live:transmissions": "tsx scripts/live-transmissions.ts",
-    "test:live-lib": "tsx --test scripts/transmission-live-lib.test.ts"
+    "test:live-lib": "tsx --test scripts/transmission-live-lib.test.ts",
+    "test:v2-example": "tsx --test scripts/v2-auth-example.test.ts lib/custody-key.test.ts"
   },
   "dependencies": {
     "@noble/ed25519": "^2.2.3",

@@ -4,7 +4,7 @@
 
 **Goal:** Add local ML-KEM-768 key generation, encryption, and decryption to `cifer-sdk`. The caller can generate a keypair, encrypt a payload or file with the public key, and decrypt that payload or file with the private key. The wire format matches CIFER Blackbox, so Blackbox `decryptPayload` and file decrypt can still open locally encrypted data.
 
-**Architecture:** New `local` namespace runs ML-KEM-768 plus HKDF-SHA256 plus AES-256-GCM on the caller. Plaintext never goes to Blackbox. `generateKeyPair` returns a base64 public key and a base64 private key. `encryptPayload` and `encryptFile` take a base64 public key. `decryptPayload` and `decryptFile` take a base64 private key. These functions do not take `secretId` or `chainId`, and they do not fetch or register a key. A caller who already has a Blackbox secret still loads that public key with `fetchSecretPublicKey`. The private key for a Blackbox secret stays on Blackbox; local decrypt is for a private key the caller holds, including one from `generateKeyPair`.
+**Architecture:** New `local` namespace runs ML-KEM-768 plus HKDF-SHA256 plus AES-256-GCM on the caller. Plaintext never goes to Blackbox. `generateKeyPair` returns a base64 public key and a base64 private key. `encryptPayload` and `encryptFile` take a base64 public key. `decryptPayload` and `decryptFile` take a base64 private key. These functions do not take `secretId` or `chainId`, and they do not fetch or register a key. A caller who already has a Blackbox secret still loads that public key with `fetchSecretPublicKey`. The private key for a Blackbox secret stays on Blackbox; local decrypt is for a private key the caller holds, including one from `generateKeyPair`. `fileVault.sealFile` stores one zip: `data.enc` is the user file encrypted to a fresh ML-KEM key, and `key.enc` is that private key encrypted to the secret's public key. `fileVault.openFile` sends `key.enc` through the Blackbox file-decrypt job, then decrypts `data.enc` with `local.decryptFile`.
 
 **Tech Stack:** TypeScript ESM + CJS dual build, Vitest, `mlkem@2.5.0` (exact, the version installed in CIFER-blackbox), `@noble/ciphers@^1.3.0`, existing `@noble/hashes@^1.4.0`, `fflate@^0.8.2`. Repo root: `/Users/mohsinriaz/Mohsin/Development/Netick/L2/cifer/CIFER-sdk`.
 
@@ -26,6 +26,7 @@
 - Public key must decode to exactly 1184 bytes. Otherwise throw `EncryptionError`.
 - Private key must decode to exactly 2400 bytes. Otherwise throw `DecryptionError`.
 - Local public API is `local.generateKeyPair`, `local.encryptPayload`, `local.encryptFile`, `local.decryptPayload`, and `local.decryptFile`, imported as `import { local } from 'cifer-sdk'`. `generateKeyPair` returns `{ publicKey, privateKey }`, both base64. It does not register the key with Blackbox. Do not hang this namespace off `blackbox` or `web2.blackbox`.
+- `fileVault.sealFile` and `fileVault.openFile` are the only helpers that take `secretId` and `chainId`. They live in `src/fileVault/` and are exported as `fileVault` from `src/index.ts`. `sealFile` fetches the secret public key with `fetchSecretPublicKey`. `openFile` decrypts `key.enc` with `blackbox.files.decryptFile`, `pollUntilComplete`, and `download`. The user file never goes to Blackbox.
 - `decryptPayload` takes that private key plus `cifer` and `encryptedMessage`. `inputFormat` defaults to `'hex'`, matching `encryptPayload`'s default `outputFormat`. A zero-length `encryptedMessage` is valid and decrypts to `''`.
 - `decryptFile` takes that private key and the zip `encryptFile` returned. It returns the original bytes and the parsed metadata. `metadata.cifers` stay base64. Throw `DecryptionError` when a chunk is missing, AES-GCM authentication fails, `originalSize` does not match, or `originalHash` does not match.
 - Encrypt failures throw `EncryptionError`. Decrypt failures throw `DecryptionError`.
@@ -38,6 +39,8 @@
 
 VEIL media bulk stays CCE1 (`bulk.bin` plus a wrap of `base64(DEK)`). Blackbox file decrypt does not open CCE1. VEIL keeps calling `decryptPayload` on the wrap. A later VEIL change can replace `VEIL/src/services/crypto/mlkem.ts` `postQuantumEncrypt` with `local.encryptPayload({ outputFormat: 'base64' })`. That migration is not part of this plan.
 
+Reading a React Native `file://` URI is not part of this plan. The app reads the URI and passes bytes or a `Blob`. A `web2.fileVault` wrapper that fixes `chainId` to `-1` is not part of this plan. Callers pass `chainId` and `session.signer`.
+
 ## File structure
 
 - Create: `src/local/encoding.ts` — base64 and `0x` hex, no Node `Buffer` requirement
@@ -47,13 +50,18 @@ VEIL media bulk stays CCE1 (`bulk.bin` plus a wrap of `base64(DEK)`). Blackbox f
 - Create: `src/local/decrypt.ts` — payload and buffer hybrid decrypt
 - Create: `src/local/fileZip.ts` — Blackbox chunk zip encrypt and decrypt
 - Create: `src/local/index.ts` — public barrel
+- Create: `src/fileVault/source.ts` — `Uint8Array`, `ArrayBuffer`, and `Blob`/`File` to bytes
+- Create: `src/fileVault/vault.ts` — `sealFile` and `openFile`
+- Create: `src/fileVault/index.ts` — public barrel
+- Create: `tests/file-vault.test.ts`
+- Create: `docs-site/docs/guides/web2/file-vault.md`
 - Create: `tests/local-encrypt.test.ts`
 - Create: `tests/local-file.test.ts`
 - Create: `tests/local-keys.test.ts`
 - Create: `tests/local-decrypt.test.ts`
 - Create: `docs-site/docs/guides/web2/local-encryption.md`
 - Modify: `package.json` dependencies
-- Modify: `src/index.ts` — `export * as local` next to the other domain namespaces. Do not export `local` from `src/blackbox/index.ts` or `src/web2/blackbox/index.ts`.
+- Modify: `src/index.ts` — `export * as local` and `export * as fileVault` next to the other domain namespaces. Do not export `local` or `fileVault` from `src/blackbox/index.ts` or `src/web2/blackbox/index.ts`.
 - Modify: `CIFER-blackbox/app/src/api/controller.ts` uploaded-zip metadata check
 - Modify: `docs-site/sidebars.js`
 - Modify: `etc/cifer-sdk.api.md` via `npm run docs:api-report`
@@ -1485,8 +1493,484 @@ git commit -m "docs(sdk): document local ML-KEM key generation and decryption"
 
 ---
 
+### Task 9: One-zip file vault
+
+**Files:**
+- Create: `src/fileVault/source.ts`
+- Create: `src/fileVault/vault.ts`
+- Create: `src/fileVault/index.ts`
+- Modify: `src/index.ts`
+- Test: `tests/file-vault.test.ts`
+- Create: `docs-site/docs/guides/web2/file-vault.md`
+- Modify: `docs-site/sidebars.js`
+- Modify: `etc/cifer-sdk.api.md` by re-running the extractor
+
+**Interfaces:**
+- Consumes: `local.generateKeyPair`, `local.encryptFile`, `local.decryptFile`, `bytesToBase64`, `base64ToBytes`, `ML_KEM_768_PRIVATE_KEY_BYTES`, `fetchSecretPublicKey`, `blackbox.files.decryptFile`, `pollUntilComplete`, `download`
+- Produces:
+
+```ts
+export type FileSource = Uint8Array | ArrayBuffer | Blob;
+
+export interface SealFileParams {
+  file: FileSource;
+  /** Required when file is bytes, an ArrayBuffer, or a Blob with no name. File.name is used when this is omitted. */
+  originalName?: string;
+  secretId: bigint | number;
+  chainId: number;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+export interface VaultFile {
+  bytes: Uint8Array;
+  blob: Blob;
+}
+
+export interface OpenFileParams {
+  file: FileSource;
+  secretId: bigint | number;
+  chainId: number;
+  /** Web2 session, or any object whose signer is a SignerAdapter. */
+  session: { signer: SignerAdapter };
+  readClient: ReadClient;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+export interface OpenedFile {
+  bytes: Uint8Array;
+  blob: Blob;
+  originalName: string;
+}
+
+export function sealFile(params: SealFileParams): Promise<VaultFile>;
+export function openFile(params: OpenFileParams): Promise<OpenedFile>;
+```
+
+`Uint8Array` includes a Node `Buffer`. `Blob` includes a browser or Node `File`. The SDK reads a `Blob` with `arrayBuffer()`. It does not read a React Native `file://` URI.
+
+`sealFile` returns one zip:
+
+```text
+data.enc     local.encryptFile zip of the user bytes, key is the fresh ML-KEM public key
+key.enc      local.encryptFile zip of the raw 2400-byte private key, key is the secret public key
+vault.json   { "version": 1, "originalName": "<name>" }
+```
+
+`originalName` on the inner data zip is the caller's file name. The private-key zip uses `originalName: 'private-key.bin'`. `vault.json` is `JSON.stringify(manifest, null, 2)`. The plaintext private key stays in memory for the call. Fill that `Uint8Array` with `0` before returning. Do not log it. Do not write it to disk.
+
+`openFile` extracts those three entries. It uploads `key.enc` as a `Blob` to `blackbox.files.decryptFile`, polls until the job status is `completed`, and downloads the plaintext private key. That download must be 2400 bytes. It then calls `local.decryptFile` on `data.enc`. The returned `originalName` is `vault.json`'s `originalName`, and it must match `metadata.originalName` from the data zip. Fill the downloaded private-key bytes with `0` before returning.
+
+- [ ] **Step 1: Write the failing vault test**
+
+Create `tests/file-vault.test.ts`:
+
+```ts
+import { unzipSync } from 'fflate';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EncryptionError, DecryptionError } from '../src/internal/errors/index.js';
+import { base64ToBytes } from '../src/local/encoding.js';
+import { generateKeyPair } from '../src/local/keys.js';
+import * as keys from '../src/local/keys.js';
+import { openFile, sealFile } from '../src/fileVault/vault.js';
+
+const decryptFile = vi.fn();
+const pollUntilComplete = vi.fn();
+const download = vi.fn();
+
+vi.mock('../src/blackbox/files.js', () => ({
+  decryptFile: (...args: unknown[]) => decryptFile(...args),
+}));
+
+vi.mock('../src/blackbox/jobs.js', () => ({
+  pollUntilComplete: (...args: unknown[]) => pollUntilComplete(...args),
+  download: (...args: unknown[]) => download(...args),
+}));
+
+const session = { signer: { getAddress: async () => '0x0000000000000000000000000000000000000001' } };
+const readClient = { getBlockNumber: async () => 1n };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  decryptFile.mockReset();
+  pollUntilComplete.mockReset();
+  download.mockReset();
+});
+
+describe('file vault', () => {
+  it('seals bytes or a Blob into one zip and opens that zip', async () => {
+    const secret = await generateKeyPair();
+    const filePair = await generateKeyPair();
+    vi.spyOn(keys, 'generateKeyPair').mockResolvedValue(filePair);
+    const fetchPublicKey = vi.fn(async () => new Response(JSON.stringify({
+      success: true,
+      chainId: -1,
+      secretId: 42,
+      publicKey: secret.publicKey,
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const plain = new Uint8Array([1, 2, 3, 4, 5, 6, 7]);
+    const sealed = await sealFile({
+      file: plain,
+      originalName: 'photo.jpg',
+      secretId: 42,
+      chainId: -1,
+      blackboxUrl: 'https://blackbox.test',
+      fetch: fetchPublicKey as unknown as typeof fetch,
+    });
+
+    const outer = unzipSync(sealed.bytes);
+    expect(Object.keys(outer).sort()).toEqual(['data.enc', 'key.enc', 'vault.json']);
+    expect(JSON.parse(new TextDecoder().decode(outer['vault.json']))).toMatchObject({
+      version: 1,
+      originalName: 'photo.jpg',
+    });
+    expect(sealed.blob).toBeInstanceOf(Blob);
+    expect(new Uint8Array(await sealed.blob.arrayBuffer())).toEqual(sealed.bytes);
+
+    decryptFile.mockResolvedValue({ jobId: 'job-1', message: 'started' });
+    pollUntilComplete.mockResolvedValue({ status: 'completed', progress: 100 });
+    download.mockResolvedValue(new Blob([base64ToBytes(filePair.privateKey)]));
+
+    const opened = await openFile({
+      file: sealed.blob,
+      secretId: 42,
+      chainId: -1,
+      session: session as never,
+      readClient: readClient as never,
+      blackboxUrl: 'https://blackbox.test',
+    });
+
+    expect(opened.bytes).toEqual(plain);
+    expect(opened.originalName).toBe('photo.jpg');
+    expect(decryptFile).toHaveBeenCalledOnce();
+    expect(decryptFile.mock.calls[0]?.[0]).toMatchObject({
+      secretId: 42,
+      chainId: -1,
+    });
+    expect(decryptFile.mock.calls[0]?.[0].file).toBeInstanceOf(Blob);
+  });
+
+  it('uses File.name and rejects a nameless Blob', async () => {
+    const secret = await generateKeyPair();
+    const fetchPublicKey = vi.fn(async () => new Response(JSON.stringify({
+      success: true,
+      chainId: 1,
+      secretId: 7,
+      publicKey: secret.publicKey,
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const bytes = new Uint8Array([9, 8, 7]);
+    await expect(sealFile({
+      file: new Blob([bytes]),
+      secretId: 7,
+      chainId: 1,
+      blackboxUrl: 'https://blackbox.test',
+      fetch: fetchPublicKey as unknown as typeof fetch,
+    })).rejects.toBeInstanceOf(EncryptionError);
+
+    if (typeof File === 'function') {
+      const sealed = await sealFile({
+        file: new File([bytes], 'notes.txt'),
+        secretId: 7,
+        chainId: 1,
+        blackboxUrl: 'https://blackbox.test',
+        fetch: fetchPublicKey as unknown as typeof fetch,
+      });
+      const manifest = JSON.parse(new TextDecoder().decode(unzipSync(sealed.bytes)['vault.json']));
+      expect(manifest.originalName).toBe('notes.txt');
+    }
+  });
+
+  it('rejects a vault that is missing key.enc', async () => {
+    await expect(openFile({
+      file: new Uint8Array([1, 2, 3]),
+      secretId: 42,
+      chainId: -1,
+      session: session as never,
+      readClient: readClient as never,
+      blackboxUrl: 'https://blackbox.test',
+    })).rejects.toBeInstanceOf(DecryptionError);
+  });
+});
+```
+
+- [ ] **Step 2: Run the test to verify it fails**
+
+Run: `npx vitest run tests/file-vault.test.ts`
+Expected: FAIL, cannot find `../src/fileVault/vault.js`.
+
+- [ ] **Step 3: Implement the vault**
+
+Create `src/fileVault/source.ts`:
+
+```ts
+export type FileSource = Uint8Array | ArrayBuffer | Blob;
+
+export async function readFileSource(source: FileSource): Promise<Uint8Array> {
+  if (source instanceof Uint8Array) return source;
+  if (source instanceof ArrayBuffer) return new Uint8Array(source);
+  return new Uint8Array(await source.arrayBuffer());
+}
+
+export function fileSourceName(source: FileSource): string | undefined {
+  if (typeof Blob !== 'undefined' && source instanceof Blob && 'name' in source) {
+    const name = (source as { name?: unknown }).name;
+    if (typeof name === 'string' && name.length > 0) return name;
+  }
+  return undefined;
+}
+```
+
+Create `src/fileVault/vault.ts`:
+
+```ts
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import type { ReadClient, SignerAdapter } from '../types/adapters.js';
+import { EncryptionError, DecryptionError } from '../internal/errors/index.js';
+import { fetchSecretPublicKey } from '../blackbox/publicKey.js';
+import { decryptFile as decryptRemoteFile } from '../blackbox/files.js';
+import { download, pollUntilComplete } from '../blackbox/jobs.js';
+import { base64ToBytes, bytesToBase64 } from '../local/encoding.js';
+import { decryptFile as decryptLocalFile, encryptFile } from '../local/fileZip.js';
+import { generateKeyPair, ML_KEM_768_PRIVATE_KEY_BYTES } from '../local/keys.js';
+import { fileSourceName, readFileSource, type FileSource } from './source.js';
+
+export type { FileSource };
+
+export const VAULT_VERSION = 1;
+export const VAULT_DATA_ENTRY = 'data.enc';
+export const VAULT_KEY_ENTRY = 'key.enc';
+export const VAULT_MANIFEST = 'vault.json';
+const PRIVATE_KEY_NAME = 'private-key.bin';
+
+export interface SealFileParams {
+  file: FileSource;
+  originalName?: string;
+  secretId: bigint | number;
+  chainId: number;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+export interface VaultFile {
+  bytes: Uint8Array;
+  blob: Blob;
+}
+
+export interface OpenFileParams {
+  file: FileSource;
+  secretId: bigint | number;
+  chainId: number;
+  session: { signer: SignerAdapter };
+  readClient: ReadClient;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+export interface OpenedFile {
+  bytes: Uint8Array;
+  blob: Blob;
+  originalName: string;
+}
+
+interface VaultManifest {
+  version: number;
+  originalName: string;
+}
+
+function toVaultFile(bytes: Uint8Array): VaultFile {
+  return { bytes, blob: new Blob([bytes]) };
+}
+
+export async function sealFile(params: SealFileParams): Promise<VaultFile> {
+  const bytes = await readFileSource(params.file);
+  if (bytes.length === 0) {
+    throw new EncryptionError('Empty files are not decryptable by blackbox file decrypt');
+  }
+  const originalName = params.originalName ?? fileSourceName(params.file);
+  if (!originalName) {
+    throw new EncryptionError('originalName is required when file has no name');
+  }
+
+  const secret = await fetchSecretPublicKey({
+    chainId: params.chainId,
+    secretId: params.secretId,
+    blackboxUrl: params.blackboxUrl,
+    fetch: params.fetch,
+  });
+  const pair = await generateKeyPair();
+  const privateKeyBytes = base64ToBytes(pair.privateKey);
+  try {
+    const data = await encryptFile({
+      publicKey: pair.publicKey,
+      bytes,
+      originalName,
+    });
+    const key = await encryptFile({
+      publicKey: secret.publicKey,
+      bytes: privateKeyBytes,
+      originalName: PRIVATE_KEY_NAME,
+    });
+    const manifest: VaultManifest = { version: VAULT_VERSION, originalName };
+    const vault = zipSync({
+      [VAULT_DATA_ENTRY]: data.zip,
+      [VAULT_KEY_ENTRY]: key.zip,
+      [VAULT_MANIFEST]: strToU8(JSON.stringify(manifest, null, 2)),
+    }, { level: 9 });
+    return toVaultFile(vault);
+  } finally {
+    privateKeyBytes.fill(0);
+  }
+}
+
+export async function openFile(params: OpenFileParams): Promise<OpenedFile> {
+  const vaultBytes = await readFileSource(params.file);
+  let entries: Record<string, Uint8Array>;
+  try {
+    entries = unzipSync(vaultBytes);
+  } catch (err) {
+    throw new DecryptionError('Invalid vault zip', err instanceof Error ? err : undefined);
+  }
+  const dataZip = entries[VAULT_DATA_ENTRY];
+  const keyZip = entries[VAULT_KEY_ENTRY];
+  const manifestBytes = entries[VAULT_MANIFEST];
+  if (!dataZip || !keyZip || !manifestBytes) {
+    throw new DecryptionError('Invalid vault zip: missing data.enc, key.enc, or vault.json');
+  }
+  let manifest: VaultManifest;
+  try {
+    manifest = JSON.parse(new TextDecoder().decode(manifestBytes)) as VaultManifest;
+  } catch (err) {
+    throw new DecryptionError('Invalid vault.json', err instanceof Error ? err : undefined);
+  }
+  if (manifest.version !== VAULT_VERSION || typeof manifest.originalName !== 'string' || manifest.originalName.length === 0) {
+    throw new DecryptionError('Invalid vault.json');
+  }
+
+  const job = await decryptRemoteFile({
+    chainId: params.chainId,
+    secretId: params.secretId,
+    file: new Blob([keyZip]),
+    signer: params.session.signer,
+    readClient: params.readClient,
+    blackboxUrl: params.blackboxUrl,
+    fetch: params.fetch,
+  });
+  const finished = await pollUntilComplete(job.jobId, params.blackboxUrl, { fetch: params.fetch });
+  if (finished.status !== 'completed') {
+    throw new DecryptionError(`File decryption job ${finished.status}`);
+  }
+  const downloaded = await download(job.jobId, {
+    blackboxUrl: params.blackboxUrl,
+    chainId: params.chainId,
+    secretId: params.secretId,
+    signer: params.session.signer,
+    readClient: params.readClient,
+    fetch: params.fetch,
+  });
+  const privateKeyBytes = new Uint8Array(await downloaded.arrayBuffer());
+  try {
+    if (privateKeyBytes.length !== ML_KEM_768_PRIVATE_KEY_BYTES) {
+      throw new DecryptionError(`Private key must be ${ML_KEM_768_PRIVATE_KEY_BYTES} bytes, got ${privateKeyBytes.length}`);
+    }
+    const opened = await decryptLocalFile({
+      privateKey: bytesToBase64(privateKeyBytes),
+      zip: dataZip,
+    });
+    if (opened.metadata.originalName !== manifest.originalName) {
+      throw new DecryptionError('Vault originalName does not match the data file');
+    }
+    return { bytes: opened.bytes, blob: new Blob([opened.bytes]), originalName: manifest.originalName };
+  } finally {
+    privateKeyBytes.fill(0);
+  }
+}
+```
+
+Create `src/fileVault/index.ts`:
+
+```ts
+export { sealFile, openFile, VAULT_VERSION } from './vault.js';
+export type { FileSource, OpenedFile, OpenFileParams, SealFileParams, VaultFile } from './vault.js';
+```
+
+Export `FileSource` from `vault.ts` as well (`export type { FileSource } from './source.js'` inside `vault.ts`) so the barrel line above resolves. Add that re-export to `vault.ts`.
+
+In `src/index.ts`, immediately after `export * as local from './local/index.js'`, add:
+
+```ts
+/**
+ * One-zip file encryption. The data file stays on the device.
+ * Blackbox only decrypts the wrapped ML-KEM private key.
+ *
+ * @public
+ */
+export * as fileVault from './fileVault/index.js';
+```
+
+- [ ] **Step 4: Run the test to verify it passes**
+
+Run: `npx vitest run tests/file-vault.test.ts tests/local-file.test.ts`
+Expected: PASS.
+
+- [ ] **Step 5: Write the guide**
+
+Create `docs-site/docs/guides/web2/file-vault.md`:
+
+```md
+---
+sidebar_position: 5
+---
+
+# File Vault
+
+`fileVault.sealFile` encrypts a file on the device to a fresh ML-KEM-768 key, then encrypts that private key to a Blackbox secret. It returns one zip. `fileVault.openFile` takes that zip back.
+
+Pass a `Uint8Array`, an `ArrayBuffer`, a `Blob`, or a `File`. A Node `Buffer` is a `Uint8Array`. `File.name` is the stored name. Pass `originalName` for bytes or a `Blob` that has no name. Read a React Native `file://` URI in the app, then pass the bytes.
+
+```typescript
+import { fileVault } from 'cifer-sdk';
+
+const sealed = await fileVault.sealFile({
+  file,
+  originalName: 'photo.jpg',
+  secretId: 42,
+  chainId: -1,
+  blackboxUrl,
+});
+
+const opened = await fileVault.openFile({
+  file: sealed.bytes,
+  secretId: 42,
+  chainId: -1,
+  session,
+  readClient,
+  blackboxUrl,
+});
+```
+
+`sealed.bytes` and `sealed.blob` are the same zip. Store one of them. The zip contains `data.enc`, `key.enc`, and `vault.json`. Blackbox decrypts `key.enc`. The user file is decrypted locally. `opened.bytes` is the original file and `opened.originalName` is the name from `vault.json`.
+```
+
+In `docs-site/sidebars.js`, after `'guides/web2/local-encryption'`, add `'guides/web2/file-vault'`.
+
+- [ ] **Step 6: Refresh the API report and typecheck**
+
+Run: `npm run build:types && npm run docs:api-report && npm test`
+Expected: type emit succeeds, `etc/cifer-sdk.api.md` lists `fileVault`, tests PASS.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add src/fileVault/source.ts src/fileVault/vault.ts src/fileVault/index.ts src/index.ts tests/file-vault.test.ts docs-site/docs/guides/web2/file-vault.md docs-site/sidebars.js etc/cifer-sdk.api.md
+git commit -m "feat(sdk): seal a file and its ML-KEM key into one vault zip"
+```
+
+---
+
 ## Self-review
 
-- Spec coverage: payload wire format is Task 2. File zip without `secretId` or `chainId` is Task 3. Blackbox acceptance of that zip is Task 4. `mlkem` exact `2.5.0` is Task 1. `generateKeyPair` is Task 5. `decryptPayload` is Task 6. `decryptFile` is Task 7. Docs are Task 8. Hex default so remote `decryptPayload` opens the payload is Task 2. Base64 DEK wrap is Task 2. Empty-file rejection is Task 3. Callers who already have a Blackbox secret load its public key with `fetchSecretPublicKey`. VEIL CCE1 migration is explicitly out of scope.
+- Spec coverage: payload wire format is Task 2. File zip without `secretId` or `chainId` is Task 3. Blackbox acceptance of that zip is Task 4. `mlkem` exact `2.5.0` is Task 1. `generateKeyPair` is Task 5. `decryptPayload` is Task 6. `decryptFile` is Task 7. Local docs are Task 8. `fileVault.sealFile` / `openFile`, one zip, and `File`/`Blob`/bytes input are Task 9. Hex default so remote `decryptPayload` opens the payload is Task 2. Base64 DEK wrap is Task 2. Empty-file rejection is Task 3. Callers who already have a Blackbox secret load its public key with `fetchSecretPublicKey`, except `fileVault.sealFile`, which fetches it. VEIL CCE1 migration, React Native `file://` reads, and a `web2.fileVault` chainId wrapper are out of scope.
 - Placeholder scan: no TBD.
-- Type consistency: `generateKeyPair()` returns `{ publicKey, privateKey }`, both base64, raw lengths 1184 and 2400. `encryptPayload({ publicKey, plaintext, outputFormat })` returns `{ cifer, encryptedMessage, outputFormat }`. `decryptPayload({ privateKey, cifer, encryptedMessage, inputFormat })` returns `{ plaintext }`. `inputFormat` default `'hex'` matches `outputFormat` default `'hex'`. `encryptFile({ publicKey, bytes, originalName, chunkSize, timestamp })` returns `{ zip, metadata }`. `decryptFile({ privateKey, zip })` returns `{ bytes, metadata }`. File `cifers` stay base64. `BlackboxFileMetadata` has no `secretId` and no `chainId`. Encrypt throws `EncryptionError`. Decrypt throws `DecryptionError`. `decryptBuffer` and `prefixedHexToBytes` are not on the public barrel.
+- Type consistency: `generateKeyPair()` returns `{ publicKey, privateKey }`, both base64, raw lengths 1184 and 2400. `encryptPayload({ publicKey, plaintext, outputFormat })` returns `{ cifer, encryptedMessage, outputFormat }`. `decryptPayload({ privateKey, cifer, encryptedMessage, inputFormat })` returns `{ plaintext }`. `inputFormat` default `'hex'` matches `outputFormat` default `'hex'`. `encryptFile({ publicKey, bytes, originalName, chunkSize, timestamp })` returns `{ zip, metadata }`. `decryptFile({ privateKey, zip })` returns `{ bytes, metadata }`. `sealFile({ file, originalName, secretId, chainId, blackboxUrl })` returns `{ bytes, blob }`. `openFile({ file, secretId, chainId, session, readClient, blackboxUrl })` returns `{ bytes, blob, originalName }`. `file` is `Uint8Array | ArrayBuffer | Blob`. `session` is `{ signer: SignerAdapter }`. Vault entries are `data.enc`, `key.enc`, and `vault.json` with `version: 1`. File `cifers` stay base64. `BlackboxFileMetadata` has no `secretId` and no `chainId`. Encrypt throws `EncryptionError`. Decrypt throws `DecryptionError`. `decryptBuffer` and `prefixedHexToBytes` are not on the public barrel.

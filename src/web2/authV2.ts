@@ -36,31 +36,6 @@ async function handleErrorResponse(response: Response, endpoint: string): Promis
   throw new Web2AuthError(message);
 }
 
-function readCustodyKey(body: unknown): CustodyKeyResult {
-  if (!body || typeof body !== 'object') {
-    throw new Web2AuthError('Custody key response is invalid');
-  }
-  const record = body as Record<string, unknown>;
-  const { principalId, publicKey, privateKey, nodeRegistrationStatus } = record;
-  const statusOk =
-    nodeRegistrationStatus === 'complete' ||
-    nodeRegistrationStatus === 'partial' ||
-    nodeRegistrationStatus === 'failed' ||
-    nodeRegistrationStatus === 'pending';
-  if (
-    typeof principalId !== 'string' ||
-    principalId.length === 0 ||
-    typeof publicKey !== 'string' ||
-    !HEX_64.test(publicKey) ||
-    typeof privateKey !== 'string' ||
-    !HEX_64.test(privateKey) ||
-    !statusOk
-  ) {
-    throw new Web2AuthError('Custody key response is invalid');
-  }
-  return { principalId, publicKey, privateKey, nodeRegistrationStatus };
-}
-
 function isWrap(value: unknown): value is { cifer: string; encryptedMessage: string } {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return false;
@@ -204,17 +179,19 @@ export async function resendOtp(params: V2ResendOtpParams): Promise<{ message: s
   return { message: body.message };
 }
 
+/**
+ * Verify a v2 registration OTP.
+ *
+ * The SDK generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and
+ * decrypts the custody seed. The returned `privateKey` is lowercase hex.
+ */
 export async function verifyEmail(params: V2VerifyEmailParams): Promise<CustodyKeyResult> {
-  const fetchFn = withApplicationKey(params.fetch ?? fetch);
-  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/verify-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: params.email, otp: params.otp }),
-  });
-  if (!response.ok) {
-    await handleErrorResponse(response, '/web2/v2/auth/verify-email');
-  }
-  return readCustodyKey(await response.json());
+  return postForCustodyKey(
+    '/web2/v2/auth/verify-email',
+    params.blackboxUrl,
+    { email: params.email, otp: params.otp },
+    params.fetch,
+  );
 }
 
 export async function forgotPassword(
@@ -233,21 +210,20 @@ export async function forgotPassword(
   return { message: body.message };
 }
 
+/**
+ * Reset a v2 password.
+ *
+ * On 200 the returned `privateKey` is the replacement hex seed. The SDK
+ * generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and decrypts
+ * that seed. A 503 throws `Web2AuthError` and returns no seed.
+ */
 export async function resetPassword(params: V2ResetPasswordParams): Promise<CustodyKeyResult> {
-  const fetchFn = withApplicationKey(params.fetch ?? fetch);
-  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/reset-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: params.email,
-      otp: params.otp,
-      newPassword: params.newPassword,
-    }),
-  });
-  if (!response.ok) {
-    await handleErrorResponse(response, '/web2/v2/auth/reset-password');
-  }
-  return readCustodyKey(await response.json());
+  return postForCustodyKey(
+    '/web2/v2/auth/reset-password',
+    params.blackboxUrl,
+    { email: params.email, otp: params.otp, newPassword: params.newPassword },
+    params.fetch,
+  );
 }
 
 export async function deleteAccount(

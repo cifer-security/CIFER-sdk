@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { register, resendOtp, verifyEmail } from '../src/web2/authV2.js';
+import { base64ToBytes } from '../src/local/encoding.js';
+import { wrappedCustodyResponse } from './helpers/wrappedCustodyResponse.js';
 
 const publicKey = 'ab'.repeat(32);
 const privateKey = 'cd'.repeat(32);
@@ -62,16 +64,13 @@ describe('web2.auth.v2 register and verify', () => {
   });
 
   it('verifyEmail returns the custody key', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          principalId: 'p-new',
-          publicKey,
-          privateKey,
-          nodeRegistrationStatus: 'partial',
-        }),
-        { status: 200 }
-      )
+    vi.mocked(fetch).mockImplementation(async (_url, init) =>
+      wrappedCustodyResponse(init, {
+        principalId: 'p-new',
+        publicKey,
+        seed: privateKey,
+        nodeRegistrationStatus: 'partial',
+      }),
     );
 
     const result = await verifyEmail({
@@ -85,8 +84,12 @@ describe('web2.auth.v2 register and verify', () => {
     expect(fetch).toHaveBeenCalledWith(
       'http://localhost:3010/web2/v2/auth/verify-email',
       expect.objectContaining({
-        body: JSON.stringify({ email: 'person@example.com', otp: '123456' }),
-      })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, string>;
+    expect(body).toMatchObject({ email: 'person@example.com', otp: '123456' });
+    expect(base64ToBytes(body.mlkemPublicKey)).toHaveLength(1184);
   });
 });

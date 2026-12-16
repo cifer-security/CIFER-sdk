@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { readFirebaseWebConfig } from "../lib/firebase-web.ts"
 
 const exampleRoot = fileURLToPath(new URL("..", import.meta.url))
 
@@ -39,4 +40,28 @@ test("V1 hub lists the four old auth pages and those routes moved", () => {
   assert.doesNotMatch(register, /web2\.auth\.v2/)
   const deleteAccount = source("app/v1/delete-account/page.tsx")
   assert.match(deleteAccount, /href="\/v1\/register"/)
+})
+
+test("firebase config reads NEXT_PUBLIC fields and rejects a missing one", () => {
+  const config = readFirebaseWebConfig({
+    NEXT_PUBLIC_FIREBASE_API_KEY: "key",
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "web2-cifer.firebaseapp.com",
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: "web2-cifer",
+    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "web2-cifer.firebasestorage.app",
+    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "324143803604",
+    NEXT_PUBLIC_FIREBASE_APP_ID: "1:324143803604:web:2520abe34b0bd7fd2d9f41",
+  })
+  assert.equal(config.projectId, "web2-cifer")
+  assert.throws(
+    () =>
+      readFirebaseWebConfig({
+        NEXT_PUBLIC_FIREBASE_API_KEY: "",
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "web2-cifer.firebaseapp.com",
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: "web2-cifer",
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "web2-cifer.firebasestorage.app",
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "324143803604",
+        NEXT_PUBLIC_FIREBASE_APP_ID: "1:324143803604:web:2520abe34b0bd7fd2d9f41",
+      }),
+    /NEXT_PUBLIC_FIREBASE_API_KEY/,
+  )
 })

@@ -97,3 +97,12 @@ test("v2 login uses password and the Google ID token only", () => {
   assert.match(session, /href="\/v2\/login"/)
   assert.doesNotMatch(session, /href="\/register"/)
 })
+
+test("v2 register verifies through v2 and does not register a device key", () => {
+  const page = source("app/v2/register/page.tsx")
+  assert.match(page, /web2\.auth\.v2\.register/)
+  assert.match(page, /web2\.auth\.v2\.verifyEmail/)
+  assert.match(page, /web2\.auth\.v2\.resendOtp/)
+  assert.match(page, /nextSignerAfterCustody/)
+  assert.doesNotMatch(page, /registerKey|generateEd25519Signer|web2\.auth\.register\(/)
+})

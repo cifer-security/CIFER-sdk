@@ -10,6 +10,12 @@ All notable changes to the CIFER SDK will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **`web2.auth.v2`** — custody-key login for an existing email and password, plus v2 register, resend, verify-email, social login, forgot-password, reset-password, and session-signed delete-account. The functions return `privateKey` to the caller. The caller stores it and passes an `Ed25519Signer` to `web2.session.createManagedSession`. The SDK does not write the key and does not open the session.
+- Existing `web2.auth` and `web2.session` calls are unchanged.
 
 ---
 

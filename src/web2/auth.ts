@@ -7,6 +7,8 @@
  * - Phase 2: Ed25519 key registration propagated to cluster nodes
  *
  * Also includes password reset and OTP resend helpers.
+ * v2 login, verify-email, and reset-password return a custody key through `v2`.
+ * Those functions do not replace the calls above.
  */
 
 import type {
@@ -516,3 +518,5 @@ export async function nodeRegistrationStatus(
     failedNodes: result.failedNodes ?? [],
   };
 }
+
+export * as v2 from './authV2.js';

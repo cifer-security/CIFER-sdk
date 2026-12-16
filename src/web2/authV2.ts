@@ -59,25 +59,35 @@ function readCustodyKey(body: unknown): CustodyKeyResult {
  * @returns The custody key
  */
 export async function login(params: V2LoginParams): Promise<CustodyKeyResult> {
-  if (params.method !== 'password') {
+  let body: Record<string, string>;
+  if (params.method === 'password') {
+    if (typeof params.email !== 'string' || !params.email.includes('@')) {
+      throw new Web2AuthError('Valid email is required');
+    }
+    if (typeof params.password !== 'string' || params.password.length === 0) {
+      throw new Web2AuthError('password is required');
+    }
+    body = { method: 'password', email: params.email, password: params.password };
+  } else if (params.method === 'social') {
+    if (params.provider !== 'google' && params.provider !== 'facebook' && params.provider !== 'apple') {
+      throw new Web2AuthError('provider must be google, facebook, or apple');
+    }
+    if (typeof params.token !== 'string' || params.token.length === 0) {
+      throw new Web2AuthError('token is required');
+    }
+    body = { method: 'social', provider: params.provider, token: params.token };
+    if (params.email !== undefined) {
+      body.email = params.email;
+    }
+  } else {
     throw new Web2AuthError('method must be password or social');
-  }
-  if (typeof params.email !== 'string' || !params.email.includes('@')) {
-    throw new Web2AuthError('Valid email is required');
-  }
-  if (typeof params.password !== 'string' || params.password.length === 0) {
-    throw new Web2AuthError('password is required');
   }
 
   const fetchFn = withApplicationKey(params.fetch ?? fetch);
   const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      method: 'password',
-      email: params.email,
-      password: params.password,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {

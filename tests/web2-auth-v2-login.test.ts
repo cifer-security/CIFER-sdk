@@ -139,3 +139,88 @@ describe('web2.auth.v2.login password', () => {
     expect(source).not.toMatch(/localStorage|indexedDB|writeFile|createWriteStream/);
   });
 });
+
+describe('web2.auth.v2.login social', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('posts the provider token and omits email when it was not passed', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          principalId: 'p-social',
+          publicKey: 'ab'.repeat(32),
+          privateKey: 'cd'.repeat(32),
+          nodeRegistrationStatus: 'partial',
+        }),
+        { status: 200 }
+      )
+    );
+
+    const result = await login({
+      method: 'social',
+      provider: 'google',
+      token: 'provider-token',
+      blackboxUrl: 'http://localhost:3010',
+    });
+
+    expect(result.principalId).toBe('p-social');
+    expect(result.nodeRegistrationStatus).toBe('partial');
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:3010/web2/v2/auth/login',
+      expect.objectContaining({
+        body: JSON.stringify({
+          method: 'social',
+          provider: 'google',
+          token: 'provider-token',
+        }),
+      })
+    );
+  });
+
+  it('includes email when the caller passed it', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          principalId: 'p-social',
+          publicKey: 'ab'.repeat(32),
+          privateKey: 'cd'.repeat(32),
+          nodeRegistrationStatus: 'complete',
+        }),
+        { status: 200 }
+      )
+    );
+
+    await login({
+      method: 'social',
+      provider: 'apple',
+      token: 'apple-token',
+      email: 'person@example.com',
+      blackboxUrl: 'http://localhost:3010',
+    });
+
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string) as {
+      email?: string;
+    };
+    expect(body.email).toBe('person@example.com');
+  });
+
+  it('rejects an unknown provider before fetch', async () => {
+    await expect(
+      login({
+        method: 'social',
+        provider: 'github' as 'google',
+        token: 't',
+        blackboxUrl: 'http://localhost:3010',
+      })
+    ).rejects.toEqual(expect.objectContaining({
+      message: 'provider must be google, facebook, or apple',
+    }));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

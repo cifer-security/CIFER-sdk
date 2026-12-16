@@ -65,3 +65,17 @@ test("firebase config reads NEXT_PUBLIC fields and rejects a missing one", () =>
     /NEXT_PUBLIC_FIREBASE_API_KEY/,
   )
 })
+
+test("no-arg firebase config uses static NEXT_PUBLIC reads", () => {
+  const file = source("lib/firebase-web.ts")
+  for (const name of [
+    "NEXT_PUBLIC_FIREBASE_API_KEY",
+    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+    "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+    "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+    "NEXT_PUBLIC_FIREBASE_APP_ID",
+  ]) {
+    assert.match(file, new RegExp(`process\\.env\\.${name}`))
+  }
+})

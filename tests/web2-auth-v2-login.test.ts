@@ -2,9 +2,30 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { login } from '../src/web2/authV2.js';
 import { Web2AuthError } from '../src/internal/errors/index.js';
+import { base64ToBytes } from '../src/local/encoding.js';
+import { wrappedCustodyResponse } from './helpers/wrappedCustodyResponse.js';
 
 const publicKey = 'ab'.repeat(32);
 const privateKey = 'cd'.repeat(32);
+
+function mockCustody(
+  nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending',
+  principalId = 'p-old',
+  seed = privateKey,
+) {
+  vi.mocked(fetch).mockImplementation(async (_url, init) =>
+    wrappedCustodyResponse(init, {
+      principalId,
+      publicKey,
+      seed,
+      nodeRegistrationStatus,
+    }),
+  );
+}
+
+function sentBody(): Record<string, string> {
+  return JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, string>;
+}
 
 describe('web2.auth.v2.login password', () => {
   beforeEach(() => {
@@ -16,17 +37,7 @@ describe('web2.auth.v2.login password', () => {
   });
 
   it('returns the custody key for an existing email and password', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          principalId: 'p-old',
-          publicKey,
-          privateKey,
-          nodeRegistrationStatus: 'complete',
-        }),
-        { status: 200 }
-      )
-    );
+    mockCustody('complete');
 
     const result = await login({
       method: 'password',
@@ -46,27 +57,19 @@ describe('web2.auth.v2.login password', () => {
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          method: 'password',
-          email: 'person@example.com',
-          password: 'existing-password',
-        }),
-      })
+      }),
     );
+    const body = sentBody();
+    expect(body).toMatchObject({
+      method: 'password',
+      email: 'person@example.com',
+      password: 'existing-password',
+    });
+    expect(base64ToBytes(body.mlkemPublicKey)).toHaveLength(1184);
   });
 
   it('returns the key when node registration failed', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          principalId: 'p-old',
-          publicKey,
-          privateKey,
-          nodeRegistrationStatus: 'failed',
-        }),
-        { status: 200 }
-      )
-    );
+    mockCustody('failed');
 
     const result = await login({
       method: 'password',
@@ -79,9 +82,44 @@ describe('web2.auth.v2.login password', () => {
     expect(result.privateKey).toBe(privateKey);
   });
 
+  it('returns the key when node registration is pending', async () => {
+    mockCustody('pending');
+
+    const result = await login({
+      method: 'password',
+      email: 'person@example.com',
+      password: 'existing-password',
+      blackboxUrl: 'http://localhost:3010',
+    });
+
+    expect(result.nodeRegistrationStatus).toBe('pending');
+    expect(result.privateKey).toBe(privateKey);
+  });
+
+  it('sends a new mlkemPublicKey on each login', async () => {
+    mockCustody('complete');
+
+    await login({
+      method: 'password',
+      email: 'person@example.com',
+      password: 'existing-password',
+      blackboxUrl: 'http://localhost:3010',
+    });
+    await login({
+      method: 'password',
+      email: 'person@example.com',
+      password: 'existing-password',
+      blackboxUrl: 'http://localhost:3010',
+    });
+
+    const first = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as { mlkemPublicKey: string };
+    const second = JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body)) as { mlkemPublicKey: string };
+    expect(first.mlkemPublicKey).not.toBe(second.mlkemPublicKey);
+  });
+
   it('throws Web2AuthError when the password is rejected', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: 'Invalid email or password' }), { status: 401 })
+      new Response(JSON.stringify({ error: 'Invalid email or password' }), { status: 401 }),
     );
 
     await expect(
@@ -90,24 +128,25 @@ describe('web2.auth.v2.login password', () => {
         email: 'person@example.com',
         password: 'wrong-password',
         blackboxUrl: 'http://localhost:3010',
-      })
+      }),
     ).rejects.toEqual(expect.objectContaining({
       name: 'Web2AuthError',
       message: 'Invalid email or password',
     }));
+    expect(base64ToBytes(sentBody().mlkemPublicKey)).toHaveLength(1184);
   });
 
-  it('throws before fetch when the custody key is not 64 lowercase hex chars', async () => {
+  it('rejects a wrap that does not decrypt', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           principalId: 'p-old',
-          publicKey: 'AB'.repeat(32),
-          privateKey,
+          publicKey,
+          privateKey: { cifer: 'aaaa', encryptedMessage: 'bbbb' },
           nodeRegistrationStatus: 'complete',
         }),
-        { status: 200 }
-      )
+        { status: 200 },
+      ),
     );
 
     const error = await login({
@@ -119,7 +158,47 @@ describe('web2.auth.v2.login password', () => {
 
     expect(error).toBeInstanceOf(Web2AuthError);
     expect((error as Web2AuthError).message).toBe('Custody key response is invalid');
-    expect((error as Web2AuthError).message).not.toContain('AB');
+    expect((error as Web2AuthError).message).not.toContain('aaaa');
+  });
+
+  it('rejects a string privateKey', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          principalId: 'p-old',
+          publicKey,
+          privateKey,
+          nodeRegistrationStatus: 'complete',
+        }),
+        { status: 200 },
+      ),
+    );
+
+    await expect(
+      login({
+        method: 'password',
+        email: 'person@example.com',
+        password: 'existing-password',
+        blackboxUrl: 'http://localhost:3010',
+      }),
+    ).rejects.toEqual(expect.objectContaining({
+      message: 'Custody key response is invalid',
+    }));
+  });
+
+  it('rejects a decrypted value that is not 64 lowercase hex', async () => {
+    mockCustody('complete', 'p-old', 'not-a-seed');
+
+    const error = await login({
+      method: 'password',
+      email: 'person@example.com',
+      password: 'existing-password',
+      blackboxUrl: 'http://localhost:3010',
+    }).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Web2AuthError);
+    expect((error as Web2AuthError).message).toBe('Custody key response is invalid');
+    expect((error as Web2AuthError).message).not.toContain('not-a-seed');
   });
 
   it('does not call fetch for a missing password', async () => {
@@ -129,14 +208,15 @@ describe('web2.auth.v2.login password', () => {
         email: 'person@example.com',
         password: '',
         blackboxUrl: 'http://localhost:3010',
-      })
+      }),
     ).rejects.toEqual(expect.objectContaining({ message: 'password is required' }));
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('does not persist the key from this module', () => {
+  it('does not persist or log the key from this module', () => {
     const source = readFileSync(new URL('../src/web2/authV2.ts', import.meta.url), 'utf8');
     expect(source).not.toMatch(/localStorage|indexedDB|writeFile|createWriteStream/);
+    expect(source).not.toMatch(/console\.(log|debug|info|warn|error)/);
   });
 });
 
@@ -150,17 +230,7 @@ describe('web2.auth.v2.login social', () => {
   });
 
   it('posts the provider token and omits email when it was not passed', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          principalId: 'p-social',
-          publicKey: 'ab'.repeat(32),
-          privateKey: 'cd'.repeat(32),
-          nodeRegistrationStatus: 'partial',
-        }),
-        { status: 200 }
-      )
-    );
+    mockCustody('partial', 'p-social');
 
     const result = await login({
       method: 'social',
@@ -170,31 +240,20 @@ describe('web2.auth.v2.login social', () => {
     });
 
     expect(result.principalId).toBe('p-social');
+    expect(result.privateKey).toBe(privateKey);
     expect(result.nodeRegistrationStatus).toBe('partial');
-    expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:3010/web2/v2/auth/login',
-      expect.objectContaining({
-        body: JSON.stringify({
-          method: 'social',
-          provider: 'google',
-          token: 'provider-token',
-        }),
-      })
-    );
+    const body = sentBody();
+    expect(body).toMatchObject({
+      method: 'social',
+      provider: 'google',
+      token: 'provider-token',
+    });
+    expect(body).not.toHaveProperty('email');
+    expect(base64ToBytes(body.mlkemPublicKey)).toHaveLength(1184);
   });
 
   it('includes email when the caller passed it', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          principalId: 'p-social',
-          publicKey: 'ab'.repeat(32),
-          privateKey: 'cd'.repeat(32),
-          nodeRegistrationStatus: 'complete',
-        }),
-        { status: 200 }
-      )
-    );
+    mockCustody('complete', 'p-social');
 
     await login({
       method: 'social',
@@ -204,10 +263,7 @@ describe('web2.auth.v2.login social', () => {
       blackboxUrl: 'http://localhost:3010',
     });
 
-    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string) as {
-      email?: string;
-    };
-    expect(body.email).toBe('person@example.com');
+    expect(sentBody().email).toBe('person@example.com');
   });
 
   it('rejects an unknown provider before fetch', async () => {
@@ -217,7 +273,7 @@ describe('web2.auth.v2.login social', () => {
         provider: 'github' as 'google',
         token: 't',
         blackboxUrl: 'http://localhost:3010',
-      })
+      }),
     ).rejects.toEqual(expect.objectContaining({
       message: 'provider must be google, facebook, or apple',
     }));

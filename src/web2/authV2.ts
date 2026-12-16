@@ -17,7 +17,9 @@ import type {
 import { WEB2_CHAIN_ID } from '../types/common.js';
 import { signDataString } from '../internal/auth/signer.js';
 import { withApplicationKey } from '../internal/applicationKey.js';
-import { Web2AuthError } from '../internal/errors/index.js';
+import { DecryptionError, Web2AuthError } from '../internal/errors/index.js';
+import { decryptPayload } from '../local/decrypt.js';
+import { generateKeyPair } from '../local/keys.js';
 
 const HEX_64 = /^[0-9a-f]{64}$/;
 
@@ -59,11 +61,86 @@ function readCustodyKey(body: unknown): CustodyKeyResult {
   return { principalId, publicKey, privateKey, nodeRegistrationStatus };
 }
 
+function isWrap(value: unknown): value is { cifer: string; encryptedMessage: string } {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return typeof record.cifer === 'string' && typeof record.encryptedMessage === 'string';
+}
+
+async function openCustodyResponse(body: unknown, mlkemPrivateKey: string): Promise<CustodyKeyResult> {
+  if (!body || typeof body !== 'object') {
+    throw new Web2AuthError('Custody key response is invalid');
+  }
+  const record = body as Record<string, unknown>;
+  const { principalId, publicKey, privateKey, nodeRegistrationStatus } = record;
+  const statusOk =
+    nodeRegistrationStatus === 'complete' ||
+    nodeRegistrationStatus === 'partial' ||
+    nodeRegistrationStatus === 'failed' ||
+    nodeRegistrationStatus === 'pending';
+  if (
+    typeof principalId !== 'string' ||
+    principalId.length === 0 ||
+    typeof publicKey !== 'string' ||
+    !HEX_64.test(publicKey) ||
+    !isWrap(privateKey) ||
+    !statusOk
+  ) {
+    throw new Web2AuthError('Custody key response is invalid');
+  }
+  let plaintext: string;
+  try {
+    const opened = await decryptPayload({
+      privateKey: mlkemPrivateKey,
+      cifer: privateKey.cifer,
+      encryptedMessage: privateKey.encryptedMessage,
+      inputFormat: 'base64',
+    });
+    plaintext = opened.plaintext;
+  } catch (err) {
+    if (err instanceof DecryptionError) {
+      throw new Web2AuthError('Custody key response is invalid');
+    }
+    throw err;
+  }
+  if (!HEX_64.test(plaintext)) {
+    throw new Web2AuthError('Custody key response is invalid');
+  }
+  return {
+    principalId,
+    publicKey,
+    privateKey: plaintext,
+    nodeRegistrationStatus: nodeRegistrationStatus as CustodyKeyResult['nodeRegistrationStatus'],
+  };
+}
+
+async function postForCustodyKey(
+  endpoint: string,
+  blackboxUrl: string,
+  jsonBody: Record<string, string>,
+  fetchImpl: typeof fetch | undefined,
+): Promise<CustodyKeyResult> {
+  const kem = await generateKeyPair();
+  const fetchFn = withApplicationKey(fetchImpl ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(blackboxUrl)}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...jsonBody, mlkemPublicKey: kem.publicKey }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, endpoint);
+  }
+  return openCustodyResponse(await response.json(), kem.privateKey);
+}
+
 /**
  * Log in with a password or a social token.
  *
- * Password login of an existing verified account returns the custody private key.
- * The caller stores that key and builds an {@link Ed25519Signer} for
+ * The SDK generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and
+ * decrypts the custody seed. The returned `privateKey` is lowercase hex.
+ * The caller stores that seed and builds an {@link Ed25519Signer} for
  * `web2.session.createManagedSession`.
  *
  * @param params - Login parameters
@@ -94,17 +171,7 @@ export async function login(params: V2LoginParams): Promise<CustodyKeyResult> {
     throw new Web2AuthError('method must be password or social');
   }
 
-  const fetchFn = withApplicationKey(params.fetch ?? fetch);
-  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    await handleErrorResponse(response, '/web2/v2/auth/login');
-  }
-  return readCustodyKey(await response.json());
+  return postForCustodyKey('/web2/v2/auth/login', params.blackboxUrl, body, params.fetch);
 }
 
 export async function register(

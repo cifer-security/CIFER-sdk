@@ -118,6 +118,17 @@ export * as keyManagement from './keyManagement/index.js';
 export * as blackbox from './blackbox/index.js';
 
 /**
+ * On-device ML-KEM-768 helpers.
+ *
+ * @remarks
+ * These functions run on the caller. They do not take `blackboxUrl`, `secretId`,
+ * or `chainId`, and they do not fetch or register a key.
+ *
+ * @public
+ */
+export * as local from './local/index.js';
+
+/**
  * On-chain commitment operations for encrypted data storage.
  *
  * @remarks

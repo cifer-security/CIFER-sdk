@@ -4,7 +4,13 @@
  * Does not store that key and does not open a session.
  */
 
-import type { CustodyKeyResult, V2LoginParams } from '../types/web2.js';
+import type {
+  CustodyKeyResult,
+  V2LoginParams,
+  V2RegisterParams,
+  V2ResendOtpParams,
+  V2VerifyEmailParams,
+} from '../types/web2.js';
 import { withApplicationKey } from '../internal/applicationKey.js';
 import { Web2AuthError } from '../internal/errors/index.js';
 
@@ -92,6 +98,49 @@ export async function login(params: V2LoginParams): Promise<CustodyKeyResult> {
 
   if (!response.ok) {
     await handleErrorResponse(response, '/web2/v2/auth/login');
+  }
+  return readCustodyKey(await response.json());
+}
+
+export async function register(
+  params: V2RegisterParams
+): Promise<{ principalId: string; message: string }> {
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: params.email, password: params.password }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/register');
+  }
+  const body = (await response.json()) as { principalId: string; message: string };
+  return { principalId: body.principalId, message: body.message };
+}
+
+export async function resendOtp(params: V2ResendOtpParams): Promise<{ message: string }> {
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/resend-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: params.email }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/resend-otp');
+  }
+  const body = (await response.json()) as { message: string };
+  return { message: body.message };
+}
+
+export async function verifyEmail(params: V2VerifyEmailParams): Promise<CustodyKeyResult> {
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/verify-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: params.email, otp: params.otp }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/verify-email');
   }
   return readCustodyKey(await response.json());
 }

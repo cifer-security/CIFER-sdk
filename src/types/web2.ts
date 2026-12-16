@@ -1037,3 +1037,26 @@ export interface V2SocialLoginParams {
  * @public
  */
 export type V2LoginParams = V2PasswordLoginParams | V2SocialLoginParams;
+
+/** @public */
+export interface V2RegisterParams {
+  email: string;
+  password: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2ResendOtpParams {
+  email: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2VerifyEmailParams {
+  email: string;
+  otp: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}

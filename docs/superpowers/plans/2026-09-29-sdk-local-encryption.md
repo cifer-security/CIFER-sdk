@@ -63,6 +63,7 @@ Reading a React Native `file://` URI is not part of this plan. The app reads the
 - Modify: `package.json` dependencies
 - Modify: `src/index.ts` — `export * as local` and `export * as fileVault` next to the other domain namespaces. Do not export `local` or `fileVault` from `src/blackbox/index.ts` or `src/web2/blackbox/index.ts`.
 - Modify: `CIFER-blackbox/app/src/api/controller.ts` uploaded-zip metadata check
+- Modify: `CIFER-blackbox/docs/web2-error-cases.md` uploaded-zip metadata error row
 - Modify: `docs-site/sidebars.js`
 - Modify: `etc/cifer-sdk.api.md` via `npm run docs:api-report`
 
@@ -681,6 +682,7 @@ Local `encryptFile` does not receive `secretId` or `chainId`, so `metadata.json`
 **Files:**
 - Create: `CIFER-blackbox/app/src/utils/fileMetadataGuard.ts`
 - Modify: `CIFER-blackbox/app/src/api/controller.ts` (both zip metadata checks: uploaded decrypt and decrypt-existing)
+- Modify: `CIFER-blackbox/docs/web2-error-cases.md` (uploaded-zip metadata error row)
 - Test: `CIFER-blackbox/app/src/utils/fileMetadataGuard.test.ts`
 
 **Interfaces:**
@@ -704,10 +706,13 @@ Returns an error string for `res.status(400)`, or `null` when the zip may be dec
 
 - [ ] **Step 1: Write the failing guard test**
 
+Blackbox tests use `node:test` and `node:assert/strict`, run through `tsx`. Vitest is not installed in `CIFER-blackbox/app`.
+
 Create `CIFER-blackbox/app/src/utils/fileMetadataGuard.test.ts`:
 
 ```ts
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
 import { assertChunkedFileMetadata } from './fileMetadataGuard';
 
 const base = {
@@ -722,26 +727,30 @@ const base = {
 
 describe('assertChunkedFileMetadata', () => {
   it('accepts a local zip that has no secretId or chainId', () => {
-    expect(assertChunkedFileMetadata(base, 42, -1)).toBeNull();
+    assert.equal(assertChunkedFileMetadata(base, 42, -1), null);
   });
 
   it('rejects a zip labeled with a different secretId', () => {
-    expect(assertChunkedFileMetadata({ ...base, secretId: 7 }, 42, -1)).toBe(
+    assert.equal(
+      assertChunkedFileMetadata({ ...base, secretId: 7 }, 42, -1),
       'Secret ID mismatch: file encrypted with secretId 7, but requesting decrypt with secretId 42',
     );
   });
 
   it('rejects a zip labeled with a different chainId', () => {
-    expect(assertChunkedFileMetadata({ ...base, chainId: 1 }, 42, -1)).toBe(
+    assert.equal(
+      assertChunkedFileMetadata({ ...base, chainId: 1 }, 42, -1),
       'Chain ID mismatch: file encrypted on chain 1, but requesting decrypt on chain -1',
     );
   });
 
   it('still requires originalHash and cifers', () => {
-    expect(assertChunkedFileMetadata({ ...base, originalHash: '' }, 42, -1)).toBe(
+    assert.equal(
+      assertChunkedFileMetadata({ ...base, originalHash: '' }, 42, -1),
       'Invalid metadata: missing originalHash',
     );
-    expect(assertChunkedFileMetadata({ ...base, cifers: [] }, 42, -1)).toBe(
+    assert.equal(
+      assertChunkedFileMetadata({ ...base, cifers: [] }, 42, -1),
       'Invalid metadata: missing cifers field',
     );
   });
@@ -750,8 +759,8 @@ describe('assertChunkedFileMetadata', () => {
 
 - [ ] **Step 2: Run the test to verify it fails**
 
-Run from `CIFER-blackbox/app`: `npx vitest run src/utils/fileMetadataGuard.test.ts`
-Expected: FAIL, `fileMetadataGuard` is not defined.
+Run from `CIFER-blackbox/app`: `node --import tsx --test src/utils/fileMetadataGuard.test.ts`
+Expected: FAIL, cannot find module `./fileMetadataGuard`.
 
 - [ ] **Step 3: Implement the guard and use it in both decrypt paths**
 
@@ -784,7 +793,7 @@ export function assertChunkedFileMetadata(
 }
 ```
 
-In `controller.ts`, replace both inline metadata checks (the uploaded-zip block that currently requires `metadata.secretId`, and the decrypt-existing block) with:
+In `controller.ts`, replace both inline metadata checks (the uploaded-zip block that currently requires `metadata.secretId`, and the decrypt-existing block, including each path's `secretId` and `chainId` mismatch checks) with:
 
 ```ts
 const metadataError = assertChunkedFileMetadata(metadata, secretId, chainId);
@@ -794,17 +803,25 @@ if (metadataError) {
 }
 ```
 
-Leave the chunk-file extraction that follows each check as it is. Import `assertChunkedFileMetadata` next to the existing `fileHelpers` import.
+`FileJobMetadata.cifers` is optional. The inline `if (!metadata.cifers ...)` narrowed it. This helper does not, and Blackbox `tsconfig` has `strict: true`, so leaving `metadata.cifers.length` fails `tsc` with `metadata.cifers` possibly undefined. At both sites, change the chunk line to:
+
+```ts
+const chunkCount = metadata.chunkCount || metadata.cifers!.length;
+```
+
+Leave the rest of the chunk-file extraction as it is. Import `assertChunkedFileMetadata` next to the existing `fileHelpers` import.
+
+In `CIFER-blackbox/docs/web2-error-cases.md`, under `POST /decrypt-file`, replace the `Invalid metadata: missing secretId or originalHash` row with `Invalid metadata: missing originalHash`, described as "Metadata is missing `originalHash`." Under `POST /decrypt-existing-file`, add that same error after the missing-cifers row, described as "Stored metadata is missing `originalHash`." Leave the `VEIL/docs/web2-error-cases.md` copy for a VEIL change.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
-Run from `CIFER-blackbox/app`: `npx vitest run src/utils/fileMetadataGuard.test.ts`
+Run from `CIFER-blackbox/app`: `node --import tsx --test src/utils/fileMetadataGuard.test.ts`
 Expected: PASS, 4 tests.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/utils/fileMetadataGuard.ts app/src/utils/fileMetadataGuard.test.ts app/src/api/controller.ts
+git add app/src/utils/fileMetadataGuard.ts app/src/utils/fileMetadataGuard.test.ts app/src/api/controller.ts docs/web2-error-cases.md
 git commit -m "fix(blackbox): decrypt local file zips that omit secret id"
 ```
 
@@ -1567,7 +1584,7 @@ vault.json   { "version": 1, "originalName": "<name>" }
 Create `tests/file-vault.test.ts`:
 
 ```ts
-import { unzipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EncryptionError, DecryptionError } from '../src/internal/errors/index.js';
 import { base64ToBytes } from '../src/local/encoding.js';
@@ -1683,8 +1700,12 @@ describe('file vault', () => {
   });
 
   it('rejects a vault that is missing key.enc', async () => {
+    const vault = zipSync({
+      'data.enc': new Uint8Array([1, 2, 3]),
+      'vault.json': new TextEncoder().encode(JSON.stringify({ version: 1, originalName: 'a.bin' })),
+    });
     await expect(openFile({
-      file: new Uint8Array([1, 2, 3]),
+      file: vault,
       secretId: 42,
       chainId: -1,
       session: session as never,
@@ -1779,8 +1800,12 @@ interface VaultManifest {
   originalName: string;
 }
 
+function toBlob(bytes: Uint8Array): Blob {
+  return new Blob([bytes as Uint8Array<ArrayBuffer>]);
+}
+
 function toVaultFile(bytes: Uint8Array): VaultFile {
-  return { bytes, blob: new Blob([bytes]) };
+  return { bytes, blob: toBlob(bytes) };
 }
 
 export async function sealFile(params: SealFileParams): Promise<VaultFile> {
@@ -1851,7 +1876,7 @@ export async function openFile(params: OpenFileParams): Promise<OpenedFile> {
   const job = await decryptRemoteFile({
     chainId: params.chainId,
     secretId: params.secretId,
-    file: new Blob([keyZip]),
+    file: toBlob(keyZip),
     signer: params.session.signer,
     readClient: params.readClient,
     blackboxUrl: params.blackboxUrl,
@@ -1881,7 +1906,7 @@ export async function openFile(params: OpenFileParams): Promise<OpenedFile> {
     if (opened.metadata.originalName !== manifest.originalName) {
       throw new DecryptionError('Vault originalName does not match the data file');
     }
-    return { bytes: opened.bytes, blob: new Blob([opened.bytes]), originalName: manifest.originalName };
+    return { bytes: opened.bytes, blob: toBlob(opened.bytes), originalName: manifest.originalName };
   } finally {
     privateKeyBytes.fill(0);
   }
@@ -1895,7 +1920,7 @@ export { sealFile, openFile, VAULT_VERSION } from './vault.js';
 export type { FileSource, OpenedFile, OpenFileParams, SealFileParams, VaultFile } from './vault.js';
 ```
 
-Export `FileSource` from `vault.ts` as well (`export type { FileSource } from './source.js'` inside `vault.ts`) so the barrel line above resolves. Add that re-export to `vault.ts`.
+`FileSource` resolves through the `export type { FileSource };` already in `vault.ts`.
 
 In `src/index.ts`, immediately after `export * as local from './local/index.js'`, add:
 

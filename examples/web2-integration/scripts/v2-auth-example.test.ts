@@ -79,3 +79,21 @@ test("no-arg firebase config uses static NEXT_PUBLIC reads", () => {
     assert.match(file, new RegExp(`process\\.env\\.${name}`))
   }
 })
+
+test("v2 login uses password and the Google ID token only", () => {
+  const page = source("app/v2/login/page.tsx")
+  assert.match(page, /web2\.auth\.v2\.login/)
+  assert.match(page, /method: "password"/)
+  assert.match(page, /method: "social"/)
+  assert.match(page, /provider: "google"/)
+  assert.match(page, /signInWithGoogleIdToken/)
+  assert.match(page, /nextSignerAfterCustody/)
+  assert.doesNotMatch(page, /getIdToken/)
+  assert.doesNotMatch(page, /facebook/)
+  assert.doesNotMatch(page, /apple/)
+  assert.doesNotMatch(page, /generateKeyPair|decryptPayload|registerKey/)
+  assert.doesNotMatch(page, /console\.log\([^)]*privateKey/)
+  const session = source("app/session/page.tsx")
+  assert.match(session, /href="\/v2\/login"/)
+  assert.doesNotMatch(session, /href="\/register"/)
+})

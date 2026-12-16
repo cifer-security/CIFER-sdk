@@ -239,9 +239,9 @@ export default function SessionPage() {
                         </>
                       )}
                     </Button>
-                    <Link href="/register">
+                    <Link href="/v2/login">
                       <Button variant="outline">
-                        Register First &rarr;
+                        V2 Login &rarr;
                       </Button>
                     </Link>
                   </div>

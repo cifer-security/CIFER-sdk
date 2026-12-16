@@ -37,6 +37,8 @@ describe('web2.auth.v2 register and verify', () => {
         body: JSON.stringify({ email: 'person@example.com', password: 'at-least-8' }),
       })
     );
+    const registerBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, unknown>;
+    expect(registerBody).not.toHaveProperty('mlkemPublicKey');
   });
 
   it('resendOtp posts the email', async () => {
@@ -61,6 +63,8 @@ describe('web2.auth.v2 register and verify', () => {
         body: JSON.stringify({ email: 'person@example.com' }),
       })
     );
+    const resendBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, unknown>;
+    expect(resendBody).not.toHaveProperty('mlkemPublicKey');
   });
 
   it('verifyEmail returns the custody key', async () => {

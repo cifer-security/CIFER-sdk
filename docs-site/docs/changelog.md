@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`web2.auth.v2`** — custody-key login for an existing email and password, plus v2 register, resend, verify-email, social login, forgot-password, reset-password, and session-signed delete-account. The functions return `privateKey` to the caller. The caller stores it and passes an `Ed25519Signer` to `web2.session.createManagedSession`. The SDK does not write the key and does not open the session.
 - Existing `web2.auth` and `web2.session` calls are unchanged.
 
+### Changed
+
+- **`web2.auth.v2` login, verifyEmail, and resetPassword** — each call generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and decrypts Blackbox's `{ cifer, encryptedMessage }` wrap. The returned `privateKey` is still the lowercase 64-character Ed25519 seed.
+
 ---
 
 ## [0.6.4] - 2026-12-07

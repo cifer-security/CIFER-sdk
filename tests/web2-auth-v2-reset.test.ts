@@ -36,6 +36,8 @@ describe('web2.auth.v2 password reset', () => {
         body: JSON.stringify({ email: 'person@example.com' }),
       })
     );
+    const forgotBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, unknown>;
+    expect(forgotBody).not.toHaveProperty('mlkemPublicKey');
   });
 
   it('resetPassword returns the replacement key', async () => {

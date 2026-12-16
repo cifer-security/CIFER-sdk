@@ -53,5 +53,7 @@ describe('web2.auth.v2.deleteAccount', () => {
         body: JSON.stringify({ data, signature: `0xsig:${data}` }),
       })
     );
+    const deleteBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)) as Record<string, unknown>;
+    expect(deleteBody).not.toHaveProperty('mlkemPublicKey');
   });
 });

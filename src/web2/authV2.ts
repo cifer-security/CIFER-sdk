@@ -6,9 +6,11 @@
 
 import type {
   CustodyKeyResult,
+  V2ForgotPasswordParams,
   V2LoginParams,
   V2RegisterParams,
   V2ResendOtpParams,
+  V2ResetPasswordParams,
   V2VerifyEmailParams,
 } from '../types/web2.js';
 import { withApplicationKey } from '../internal/applicationKey.js';
@@ -141,6 +143,39 @@ export async function verifyEmail(params: V2VerifyEmailParams): Promise<CustodyK
   });
   if (!response.ok) {
     await handleErrorResponse(response, '/web2/v2/auth/verify-email');
+  }
+  return readCustodyKey(await response.json());
+}
+
+export async function forgotPassword(
+  params: V2ForgotPasswordParams
+): Promise<{ message: string }> {
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: params.email }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/forgot-password');
+  }
+  const body = (await response.json()) as { message: string };
+  return { message: body.message };
+}
+
+export async function resetPassword(params: V2ResetPasswordParams): Promise<CustodyKeyResult> {
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}/web2/v2/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: params.email,
+      otp: params.otp,
+      newPassword: params.newPassword,
+    }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, '/web2/v2/auth/reset-password');
   }
   return readCustodyKey(await response.json());
 }

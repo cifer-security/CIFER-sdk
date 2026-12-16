@@ -1060,3 +1060,19 @@ export interface V2VerifyEmailParams {
   blackboxUrl: string;
   fetch?: typeof fetch;
 }
+
+/** @public */
+export interface V2ForgotPasswordParams {
+  email: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2ResetPasswordParams {
+  email: string;
+  otp: string;
+  newPassword: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}

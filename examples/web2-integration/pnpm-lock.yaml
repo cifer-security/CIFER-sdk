@@ -18,7 +18,7 @@ importers:
         specifier: ^1.1.1
         version: 1.3.0(@types/react@19.2.17)(react@19.2.7)
       cifer-sdk:
-        specifier: file:../../
+        specifier: file:../..
         version: file:../..
       class-variance-authority:
         specifier: ^0.7.1

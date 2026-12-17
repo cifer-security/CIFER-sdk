@@ -42,6 +42,8 @@ console.log('Cifer:', encrypted.cifer);
 console.log('Encrypted message:', encrypted.encryptedMessage);
 ```
 
+To encrypt that string on the device, use [Local Encryption](/docs/guides/local-encryption). `encryptPayload` on this page uploads the plaintext.
+
 ## Decrypt (Client)
 
 ```typescript

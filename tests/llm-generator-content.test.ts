@@ -53,46 +53,24 @@ await wallet.connect({ client: thirdwebClient, chain: base });`);
     expect(generator).not.toMatch(/ternoa/i);
   });
 
-  it('documents the complete Web2 account-deletion flow', () => {
-    const requestBlock = extractDocumentedMethodBlock(
-      'requestAccountDeletion(params): Promise<{ message: string }>',
-      'confirmAccountDeletion(params): Promise<ConfirmAccountDeletionResult>'
-    );
-    const confirmBlock = extractDocumentedMethodBlock(
-      'confirmAccountDeletion(params): Promise<ConfirmAccountDeletionResult>',
-      'retryNodeRegistration(params): Promise<RetryNodeRegistrationResult>'
+  it('documents the v2 Web2 account-deletion contract', () => {
+    const deleteBlock = extractDocumentedMethodBlock(
+      'deleteAccount(params): Promise<{ success: true; message: string }>',
+      'createManagedSession(params): Promise<Web2Session>'
     );
 
-    expect(requestBlock).toContain(`  Parameters:
-    - email: string
-    - password: string
-    - principalId: string
-    - blackboxUrl: string
-    - fetch?: typeof fetch`);
-    expect(requestBlock).toContain('  Returns: { message: string }');
-    expect(requestBlock).toContain(
-      'These calls are stateless web2.auth functions, not methods on web2.createClient().'
+    expect(deleteBlock).toContain(
+      'deleteAccount(params): Promise<{ success: true; message: string }>'
     );
-    expect(requestBlock).toContain(
-      'For anti-enumeration, the Blackbox returns a generic success message.'
+    expect(deleteBlock).toContain('POST /web2/v2/auth/delete-account');
+    expect(deleteBlock).toContain('Parameters: session, blackboxUrl, fetch?');
+    expect(deleteBlock).toContain(
+      'The live session signs the request. This is not an OTP flow and it is\n  not a method on web2.createClient().'
     );
-
-    expect(confirmBlock).toContain(`  Parameters:
-    - email: string
-    - otp: string
-    - blackboxUrl: string
-    - fetch?: typeof fetch`);
-    expect(confirmBlock).toContain(
-      '  Returns: { success: true, message: string }'
+    expect(deleteBlock).toContain(
+      'web2.auth v1 will be removed in March 2027.'
     );
-    expect(confirmBlock).toContain(
-      'Confirmation leaves the account soft-deleted (dormant) and hidden from APIs.'
-    );
-    expect(confirmBlock).toContain(
-      'Re-registering the same email reactivates the same principalId and existing secrets.'
-    );
-    expect(confirmBlock).toContain(
-      'Clear cached credentials, keys, and sessions after successful confirmation.'
-    );
+    expect(deleteBlock).not.toContain('requestAccountDeletion(params)');
+    expect(deleteBlock).not.toContain('confirmAccountDeletion(params)');
   });
 });

@@ -3,42 +3,34 @@
  * @description Web2 namespace for the CIFER SDK
  *
  * Provides email-based registration, session management, secret/delegate/permit
- * operations, transmission setup and reads, credential verification (`auth.verifyCredentials`), and
- * session-first blackbox wrappers for encryption/decryption.
+ * operations, transmission setup and reads, and session-first blackbox wrappers.
+ *
+ * web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`.
  *
  * @example
  * ```typescript
  * import { web2 } from 'cifer-sdk';
  *
- * // 1. Register
- * const reg = await web2.auth.register({
+ * const reg = await web2.auth.v2.register({
  *   email: 'user@example.com',
  *   password: 'securePassword123',
  *   blackboxUrl,
  * });
  *
- * // 2. Verify email
- * await web2.auth.verifyEmail({ email: 'user@example.com', otp: '123456', blackboxUrl });
- *
- * // 3. Register Ed25519 key
- * await web2.auth.registerKey({
- *   principalId: reg.principalId,
- *   password: 'securePassword123',
- *   ed25519Signer: myEd25519Signer,
+ * const verified = await web2.auth.v2.verifyEmail({
+ *   email: 'user@example.com',
+ *   otp: '123456',
  *   blackboxUrl,
  * });
  *
- * // 4. Create session
  * const session = await web2.session.createManagedSession({
- *   principalId: reg.principalId,
- *   ed25519Signer: myEd25519Signer,
+ *   principalId: verified.principalId,
+ *   ed25519Signer: signerFromSeed(verified.privateKey),
  *   blackboxUrl,
  * });
  *
- * // 5. Create secret
  * const secret = await web2.secret.createSecret({ session, blackboxUrl });
  *
- * // 6. Encrypt
  * const encrypted = await web2.blackbox.payload.encryptPayload({
  *   session,
  *   secretId: secret.secretId,

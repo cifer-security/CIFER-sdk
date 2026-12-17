@@ -2,4 +2,5 @@
 .env*.local
 .superpowers/
 scripts/live-transmissions-report.json
+scripts/live-custody-auth-report.json
 .env*

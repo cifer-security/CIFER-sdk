@@ -29,6 +29,8 @@ console.log('CIFER envelope:', encrypted.cifer);
 console.log('Encrypted message:', encrypted.encryptedMessage);
 ```
 
+To encrypt that string on the device, use [Local Encryption](/docs/guides/local-encryption). `encryptPayload` on this page uploads the plaintext.
+
 ## Decrypt
 
 Only the secret owner (or delegate) can decrypt:

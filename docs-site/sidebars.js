@@ -71,6 +71,7 @@ const sidebars = {
         'guides/web2/file-encryption',
       ],
     },
+    'guides/local-encryption',
     {
       type: 'category',
       label: 'API Reference',

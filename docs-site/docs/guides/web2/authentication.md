@@ -6,6 +6,10 @@ sidebar_position: 1
 
 Learn how to register, authenticate, manage sessions, recover passwords, and delete accounts in CIFER Web2 mode.
 
+:::warning v1 auth will be removed
+web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`. The v1 functions stay callable until that removal. The list is under [v1 auth](#v1-auth) at the bottom of this page.
+:::
+
 ## Overview
 
 The `web2` namespace enables email + password registration for CIFER, removing the requirement for a blockchain wallet. This is ideal for:
@@ -21,19 +25,14 @@ Under the hood, Web2 mode uses the same blackbox encryption pipeline as Web3 mod
 sequenceDiagram
     participant App
     participant Blackbox
-    participant Enclave
 
-    App->>Blackbox: register(email, password)
+    App->>Blackbox: web2.auth.v2.register(email, password)
     Blackbox-->>App: principalId + OTP sent
 
-    App->>Blackbox: verifyEmail(email, otp)
-    Blackbox-->>App: verified
+    App->>Blackbox: web2.auth.v2.verifyEmail(email, otp)
+    Blackbox-->>App: custody seed
 
-    App->>Blackbox: registerKey(principalId, ed25519PublicKey)
-    Blackbox->>Enclave: Propagate principal to nodes
-    Enclave-->>Blackbox: Registration status
-
-    App->>Blackbox: createSession(principalId, ed25519Signature)
+    App->>Blackbox: createManagedSession(principalId, ed25519 signature)
     Blackbox-->>App: sessionToken + sessionAddress
 
     App->>Blackbox: encrypt/decrypt (session signer)
@@ -44,7 +43,7 @@ sequenceDiagram
 
 | Feature | Web3 | Web2 |
 |---------|------|------|
-| **Auth** | EIP-1193 wallet (MetaMask, etc.) | Email + password + Ed25519 key |
+| **Auth** | EIP-1193 wallet (MetaMask, etc.) | Email + password. web2.auth.v2 returns the Ed25519 seed |
 | **Chain ID** | Real chain ID (e.g. 8453) | `WEB2_CHAIN_ID = -1` (sentinel) |
 | **Block freshness** | RPC `eth_blockNumber` | `Date.now()` (millisecond timestamp) |
 | **Signer** | Wallet `personal_sign` | Session EOA `personal_sign` |
@@ -111,65 +110,57 @@ client.setSession(session);
 The original stateless `web2.*` functions (`web2.secret.createSecret()`, `web2.blackbox.payload.encryptPayload()`, etc.) remain available. Use them when you need full control or are managing multiple sessions.
 :::
 
-## Registration Flow
+## Registration
 
-Registration is a three-phase process.
-
-### Phase 1: Register with Email
+`web2.auth.v2.register` sends an OTP. `web2.auth.v2.verifyEmail` returns the custody seed. There is no `registerKey` call.
 
 ```typescript
-import { web2 } from 'cifer-sdk';
-
-const result = await web2.auth.register({
+const reg = await web2.auth.v2.register({
   email: 'user@example.com',
   password: 'securePassword123',
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
-console.log('Principal ID:', result.principalId);
-// An OTP has been sent to the email
-```
-
-### Phase 2: Verify Email
-
-```typescript
-const verified = await web2.auth.verifyEmail({
+const verified = await web2.auth.v2.verifyEmail({
   email: 'user@example.com',
-  otp: '123456', // OTP from email
+  otp: '123456',
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
-
-console.log('Verified:', verified.emailVerified);
 ```
+
+`verified.privateKey` is the lowercase 64-character seed. `verified.publicKey` is the lowercase 64-character public key. `verified.nodeRegistrationStatus` is `complete`, `partial`, `failed`, or `pending`. Store the seed with the principal id.
 
 :::tip Resend OTP
-If the OTP expires or wasn't received, call `web2.auth.resendOtp()`. There is a 60-second cooldown between requests.
+`web2.auth.v2.resendOtp({ email, blackboxUrl })` sends another OTP. There is a 60-second cooldown.
 :::
 
-### Phase 3: Register Ed25519 Key
+## Login
 
-After verification, register an Ed25519 public key. This key is propagated to all enclave cluster nodes and is used to authenticate session creation.
+An existing account uses `web2.auth.v2.login`. The result is the same `CustodyKeyResult` as verify-email.
 
 ```typescript
-const keyResult = await web2.auth.registerKey({
-  principalId: result.principalId,
+const result = await web2.auth.v2.login({
+  method: 'password',
+  email: 'user@example.com',
   password: 'securePassword123',
-  ed25519Signer: myEd25519Signer,
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
-
-if (keyResult.nodeRegistrationStatus !== 'complete') {
-  // Some nodes failed -- retry
-  await web2.auth.retryNodeRegistration({
-    principalId: keyResult.principalId,
-    blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
-  });
-}
 ```
 
-## Ed25519 Signer Setup
+Social login sends a provider token. `provider` is `'google'`, `'facebook'`, or `'apple'`. Set `email` only when the app has one to check.
 
-The SDK uses a **bring-your-own-library** pattern for Ed25519 signing. You provide an object implementing the `Ed25519Signer` interface:
+```typescript
+const social = await web2.auth.v2.login({
+  method: 'social',
+  provider: 'google',
+  token: googleIdToken,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+```
+
+## Ed25519 signer from the seed
+
+The SDK uses a bring-your-own-library `Ed25519Signer`:
 
 ```typescript
 interface Ed25519Signer {
@@ -178,22 +169,24 @@ interface Ed25519Signer {
 }
 ```
 
-### Using @noble/ed25519
-
-```bash
-npm install @noble/ed25519
-```
+Build it from `privateKey` on the v2 result. Install `@noble/ed25519`.
 
 ```typescript
 import * as ed from '@noble/ed25519';
 
-// Generate or load your Ed25519 private key
-const privateKey = ed.utils.randomPrivateKey();
-const publicKey = await ed.getPublicKeyAsync(privateKey);
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
 
+const seed = hexToBytes(verified.privateKey);
+const publicKey = await ed.getPublicKeyAsync(seed);
 const ed25519Signer = {
   async sign(message: Uint8Array): Promise<Uint8Array> {
-    return ed.signAsync(message, privateKey);
+    return ed.signAsync(message, seed);
   },
   getPublicKey(): Uint8Array {
     return publicKey;
@@ -201,26 +194,7 @@ const ed25519Signer = {
 };
 ```
 
-### Using Node.js crypto
-
-```typescript
-import { createPrivateKey, createPublicKey, sign } from 'crypto';
-
-// Generate an Ed25519 keypair
-const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
-
-const ed25519Signer = {
-  async sign(message: Uint8Array): Promise<Uint8Array> {
-    const sig = sign(null, Buffer.from(message), privateKey);
-    return new Uint8Array(sig);
-  },
-  getPublicKey(): Uint8Array {
-    // Export raw 32-byte public key
-    const raw = publicKey.export({ type: 'spki', format: 'der' });
-    return new Uint8Array(raw.slice(-32));
-  },
-};
-```
+Store the hex seed. The next login returns it again. A password reset returns a new one and the stored signer has to be replaced.
 
 ## Session Management
 
@@ -264,41 +238,17 @@ const session = web2.session.useExistingSessionKey({
 Sessions created with `useExistingSessionKey` cannot renew. Calling `session.renew()` will throw a `Web2SessionError`. The session must be recreated externally when it expires.
 :::
 
-## Verify Credentials (Web2 only)
+## Password reset
 
-Use `web2.auth.verifyCredentials()` to confirm that a user entered the correct email and password. This is **Web2 only** (`chainId = -1`) — it is not available for Web3 wallet authentication.
-
-This endpoint does **not** create a session or return session tokens. Use it when another system needs to validate credentials before proceeding (e.g. app unlock, key rotation pre-check).
+`forgotPassword` sends an OTP. `resetPassword` returns the replacement seed.
 
 ```typescript
-import { web2 } from 'cifer-sdk';
-
-// Web2 only — not for Web3 wallet users
-const result = await web2.auth.verifyCredentials({
-  email: 'user@example.com',
-  password: 'securePassword123',
-  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
-});
-
-console.log('Valid:', result.valid);           // true
-console.log('Principal ID:', result.principalId);
-
-// Wrong credentials throw Web2AuthError (401/403/404)
-```
-
-After credentials are confirmed, create a session separately with `web2.session.createManagedSession()`.
-
-## Password Reset
-
-```typescript
-// Step 1: Request a reset OTP (60s cooldown)
-await web2.auth.forgotPassword({
+await web2.auth.v2.forgotPassword({
   email: 'user@example.com',
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
-// Step 2: Reset password with the OTP
-await web2.auth.resetPassword({
+const reset = await web2.auth.v2.resetPassword({
   email: 'user@example.com',
   otp: '654321',
   newPassword: 'newSecurePassword456',
@@ -306,42 +256,22 @@ await web2.auth.resetPassword({
 });
 ```
 
-## Account Deletion
+Build the signer from `reset.privateKey` and drop the previous seed.
 
-Account deletion is a two-step, OTP-confirmed operation. These calls use the stateless `web2.auth` API; they are not methods on the client returned by `web2.createClient()`.
+## Account deletion
 
-### Step 1: Request a deletion OTP
-
-Call `web2.auth.requestAccountDeletion()` with the account credentials and its registered principal ID.
+`web2.auth.v2.deleteAccount` takes a live session. The session signs the request. It is not a method on `web2.createClient()`.
 
 ```typescript
-const deletionRequest = await web2.auth.requestAccountDeletion({
-  email: 'user@example.com',
-  password: 'securePassword123',
-  principalId: 'your-principal-uuid',
+const deletion = await web2.auth.v2.deleteAccount({
+  session,
   blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
 });
 
-console.log(deletionRequest.message);
+console.log(deletion.success, deletion.message);
 ```
 
-For anti-enumeration, the Blackbox returns a generic success message. It sends an OTP only when the email, password, and `principalId` match a verified, active account.
-
-### Step 2: Confirm account deletion
-
-Call `web2.auth.confirmAccountDeletion()` with the emailed OTP.
-
-```typescript
-const deletionResult = await web2.auth.confirmAccountDeletion({
-  email: 'user@example.com',
-  otp: '123456',
-  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
-});
-
-console.log('Deleted:', deletionResult.success);
-```
-
-Confirmation soft-deletes the account. The account becomes dormant and is hidden from APIs, but its records are retained for legal disclosure. Registering again with the same email reactivates the same `principalId`, including access to its existing secrets.
+After `success` is true, clear the stored seed and the session from the app.
 
 ## Error Handling
 
@@ -356,7 +286,7 @@ import {
 } from 'cifer-sdk';
 
 try {
-  await web2.auth.register({ ... });
+  await web2.auth.v2.login({ method: 'password', email, password, blackboxUrl });
 } catch (error) {
   if (isWeb2SessionError(error)) {
     // Session expired or cannot be renewed
@@ -381,9 +311,29 @@ try {
 2. **Secure Your Ed25519 Key** - Store Ed25519 private keys securely (e.g. environment variables, HSMs, or secret managers). Never expose them in client-side code.
 3. **Use Managed Sessions** - Prefer `createManagedSession()` over `useExistingSessionKey()` for automatic renewal and simpler lifecycle management.
 4. **Let `ensureValid()` Handle Renewal** - The `web2.blackbox.*` wrappers and the Web2 client call `session.ensureValid()` automatically before each request.
-5. **Handle Node Registration Failures** - After `registerKey()`, check `nodeRegistrationStatus`. If it's not `'complete'`, use `retryNodeRegistration()` to retry failed nodes.
-6. **Respect Rate Limits** - `resendOtp()` and `forgotPassword()` have a 60-second cooldown.
-7. **Clear Local Account State After Deletion** - Remove cached credentials, keys, and sessions after `confirmAccountDeletion()` succeeds. Keep the email only if your UI supports reactivation.
+5. **Read `nodeRegistrationStatus` on the v2 result** — `login`, `verifyEmail`, and `resetPassword` return it. v2 has no retry call.
+6. **Respect rate limits** — `web2.auth.v2.resendOtp` and `web2.auth.v2.forgotPassword` have a 60-second cooldown.
+7. **Clear the stored seed after deletion** — Remove the hex seed and the session after `web2.auth.v2.deleteAccount` returns `success: true`.
+
+## v1 auth
+
+web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`.
+
+These v1 functions stay callable until that removal:
+
+| v1 | v2 replacement |
+| --- | --- |
+| `web2.auth.register` | `web2.auth.v2.register` |
+| `web2.auth.verifyEmail` | `web2.auth.v2.verifyEmail` (returns the seed) |
+| `web2.auth.registerKey` | none; verify-email and login return the seed |
+| `web2.auth.resendOtp` | `web2.auth.v2.resendOtp` |
+| `web2.auth.forgotPassword` | `web2.auth.v2.forgotPassword` |
+| `web2.auth.resetPassword` | `web2.auth.v2.resetPassword` (returns the replacement seed) |
+| `web2.auth.verifyCredentials` | `web2.auth.v2.login` |
+| `web2.auth.requestAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
+| `web2.auth.confirmAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
+| `web2.auth.retryNodeRegistration` | none; read `nodeRegistrationStatus` on the v2 result |
+| `web2.auth.nodeRegistrationStatus` | none; read `nodeRegistrationStatus` on the v2 result |
 
 ## Next Steps
 

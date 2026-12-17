@@ -10,6 +10,36 @@ All notable changes to the CIFER SDK will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+---
+
+## [Unreleased]
+
+---
+
+## [0.6.5] - 2026-12-17
+
+### Added
+
+- **`local.generateKeyPair()`**, **`local.encryptPayload()`**, **`local.decryptPayload()`** — on-device ML-KEM-768 helpers. Import `{ local }` from `cifer-sdk`. The caller supplies the public or private key. These functions do not take `blackboxUrl`, `secretId`, `chainId`, or a session. `generateKeyPair` returns base64 keys (public key decodes to 1184 bytes, private key decodes to 2400 bytes). `encryptPayload` defaults to hex (`0x` plus lowercase hex). Pass `outputFormat: 'base64'` when the plaintext is the base64 form of a 32-byte data key. Guide: [Local Encryption](/docs/guides/local-encryption).
+- **`web2.auth.v2`** — custody-key auth. `login`, `verifyEmail`, and `resetPassword` return `CustodyKeyResult`. `privateKey` is the lowercase 64-character Ed25519 seed. The caller stores that seed and passes an `Ed25519Signer` to `web2.session.createManagedSession`. The SDK does not store the seed and does not open the session.
+  - `web2.auth.v2.login({ method: 'password', email, password, blackboxUrl })` — `POST /web2/v2/auth/login`.
+  - `web2.auth.v2.login({ method: 'social', provider, token, email?, blackboxUrl })` — same route. `provider` is `'google'`, `'facebook'`, or `'apple'`. `email` is sent only when the caller provides it.
+  - `web2.auth.v2.register({ email, password, blackboxUrl })` — `POST /web2/v2/auth/register`. Returns `{ principalId, message }`.
+  - `web2.auth.v2.resendOtp({ email, blackboxUrl })` — `POST /web2/v2/auth/resend-otp`. Returns `{ message }`.
+  - `web2.auth.v2.verifyEmail({ email, otp, blackboxUrl })` — `POST /web2/v2/auth/verify-email`. Returns `CustodyKeyResult`.
+  - `web2.auth.v2.forgotPassword({ email, blackboxUrl })` — `POST /web2/v2/auth/forgot-password`. Returns `{ message }`.
+  - `web2.auth.v2.resetPassword({ email, otp, newPassword, blackboxUrl })` — `POST /web2/v2/auth/reset-password`. Returns `CustodyKeyResult` for the replacement seed. Replace the stored signer with that seed.
+  - `web2.auth.v2.deleteAccount({ session, blackboxUrl })` — `POST /web2/v2/auth/delete-account`. The live session signs the request. Returns `{ success: true, message }`.
+- **`CustodyKeyResult`** — `{ principalId, publicKey, privateKey, nodeRegistrationStatus }`. `publicKey` and `privateKey` match `^[0-9a-f]{64}$`. `nodeRegistrationStatus` is `complete`, `partial`, `failed`, or `pending`.
+
+### Deprecated
+
+- **`web2.auth` v1** — `register`, `verifyEmail`, `registerKey`, `resendOtp`, `forgotPassword`, `resetPassword`, `verifyCredentials`, `requestAccountDeletion`, `confirmAccountDeletion`, `retryNodeRegistration`, and `nodeRegistrationStatus` stay callable. web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`. v2 has no `registerKey`, `verifyCredentials`, `retryNodeRegistration`, or `nodeRegistrationStatus`. Account deletion is `web2.auth.v2.deleteAccount({ session, blackboxUrl })`.
+
+### Notes
+
+- `web2.session`, secrets, permits, transmissions, and the blackbox wrappers are unchanged.
+- Callers of `web2.auth.v2` pass the fields listed above.
 
 ---
 

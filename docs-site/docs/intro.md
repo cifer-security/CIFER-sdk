@@ -113,6 +113,10 @@ const encrypted = await blackbox.payload.encryptPayload({
 
 ### Web2 (Email + Password)
 
+:::warning v1 auth will be removed
+web2.auth v1 will be removed in March 2027. Account setup uses `web2.auth.v2`. See [Quick Start (Web2)](/docs/getting-started/quick-start-web2).
+:::
+
 ```typescript
 import { createCiferSdk, web2 } from 'cifer-sdk';
 

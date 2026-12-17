@@ -3,7 +3,7 @@ import { Container, Section } from "@/components/ui/container"
 import {
   UserPlus,
   KeyRound,
-  ShieldCheck,
+  LogIn,
   Key,
   Shield,
   Users,
@@ -22,40 +22,58 @@ import {
 
 const pages = [
   {
-    name: "Register",
+    name: "V1 Auth",
     description:
-      "Create a new account with email and password. Verify via OTP and register an Ed25519 key for session signing.",
-    href: "/register",
-    icon: UserPlus,
-    tag: "web2.auth",
-    functions: ["register", "verifyEmail", "registerKey", "resendOtp"],
-  },
-  {
-    name: "Reset Password",
-    description:
-      "Forgot your password? Request a password-reset OTP via email, then verify the OTP and set a new password.",
-    href: "/reset-password",
+      "Original email auth. Opens register, reset password, delete account, and verify credentials.",
+    href: "/v1",
     icon: KeyRound,
     tag: "web2.auth",
+    functions: [
+      "register",
+      "verifyEmail",
+      "registerKey",
+      "forgotPassword",
+      "resetPassword",
+      "requestAccountDeletion",
+      "confirmAccountDeletion",
+      "verifyCredentials",
+    ],
+  },
+  {
+    name: "V2 Register",
+    description:
+      "Create an account. The email OTP returns the custody Ed25519 seed. There is no register-key step.",
+    href: "/v2/register",
+    icon: UserPlus,
+    tag: "web2.auth.v2",
+    functions: ["register", "verifyEmail", "resendOtp"],
+  },
+  {
+    name: "V2 Login",
+    description:
+      "Log in with email and password, or with Google. The SDK unwraps the custody seed.",
+    href: "/v2/login",
+    icon: LogIn,
+    tag: "web2.auth.v2",
+    functions: ["login"],
+  },
+  {
+    name: "V2 Reset Password",
+    description:
+      "Request a reset OTP and set a new password. Success replaces the custody seed.",
+    href: "/v2/reset-password",
+    icon: KeyRound,
+    tag: "web2.auth.v2",
     functions: ["forgotPassword", "resetPassword"],
   },
   {
-    name: "Delete Account",
+    name: "V2 Delete Account",
     description:
-      "Delete your account (soft-delete / dormant). Confirm via emailed OTP. Re-register with the same email to reactivate and restore your secrets.",
-    href: "/delete-account",
+      "Delete the account with the current session signature. No email OTP.",
+    href: "/v2/delete-account",
     icon: Trash2,
-    tag: "web2.auth",
-    functions: ["requestAccountDeletion", "confirmAccountDeletion"],
-  },
-  {
-    name: "Verify Credentials",
-    description:
-      "Web2 only: confirm email + password against the Blackbox principal store. Does not create a session.",
-    href: "/verify-credentials",
-    icon: ShieldCheck,
-    tag: "web2.auth",
-    functions: ["verifyCredentials"],
+    tag: "web2.auth.v2",
+    functions: ["deleteAccount"],
   },
   {
     name: "Session",
@@ -184,7 +202,7 @@ export default function HomePage() {
               &mdash; uses email registration and Ed25519 session signing.
             </p>
             <div className="mt-6 text-sm text-zinc-500 font-mono">
-              Recommended flow: Register &rarr; Session &rarr; Secrets &rarr; Encrypt/Decrypt
+              Recommended flow: V2 Register or V2 Login &rarr; Session &rarr; Secrets &rarr; Encrypt/Decrypt
             </div>
           </div>
 

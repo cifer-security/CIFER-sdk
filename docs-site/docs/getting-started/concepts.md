@@ -86,7 +86,7 @@ const txIntent = keyManagement.buildRemoveDelegationTx({
 
 ## Web2 Mode
 
-CIFER also supports **Web2 mode** for applications that don't use blockchain wallets. Instead of connecting a wallet, users register with email + password and authenticate via Ed25519-signed sessions.
+CIFER also supports **Web2 mode** for applications that don't use blockchain wallets. Instead of connecting a wallet, users register with email + password and authenticate via Ed25519-signed sessions. web2.auth v1 will be removed in March 2027. Register, login, verify-email, reset, and delete go through `web2.auth.v2`. The seed in that result is what `createManagedSession` signs with. See [Account Management](/docs/guides/web2/authentication).
 
 ### WEB2_CHAIN_ID
 

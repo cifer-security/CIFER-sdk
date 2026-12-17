@@ -7,12 +7,13 @@ const guidePath = fileURLToPath(
 );
 
 describe('Web2 account management guide', () => {
-  it('documents the two-step account deletion flow', () => {
+  it('documents v2 account deletion', () => {
     const guide = readFileSync(guidePath, 'utf8');
 
     expect(guide).toMatch(/^# Account Management$/m);
-    expect(guide).toMatch(/^## Account Deletion$/m);
-    expect(guide).toContain('web2.auth.requestAccountDeletion()');
-    expect(guide).toContain('web2.auth.confirmAccountDeletion()');
+    expect(guide).toMatch(/^## Account deletion$/m);
+    expect(guide).toContain('web2.auth.v2.deleteAccount');
+    expect(guide).toMatch(/web2\.auth\.v2\.deleteAccount\(\{\s*session,/);
+    expect(guide).toContain('web2.auth v1 will be removed in March 2027.');
   });
 });

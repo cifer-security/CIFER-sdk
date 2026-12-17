@@ -1,12 +1,14 @@
 /**
  * @module web2/auth
- * @description Web2 authentication and registration endpoints
+ * @description Web2 authentication.
  *
- * Provides functions for the two-phase registration flow:
- * - Phase 1: Email + password registration with OTP verification
- * - Phase 2: Ed25519 key registration propagated to cluster nodes
+ * web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`.
  *
- * Also includes password reset and OTP resend helpers.
+ * These v1 functions stay callable until that removal: `register`,
+ * `verifyEmail`, `registerKey`, `resendOtp`, `forgotPassword`,
+ * `resetPassword`, `verifyCredentials`, `requestAccountDeletion`,
+ * `confirmAccountDeletion`, `retryNodeRegistration`, and
+ * `nodeRegistrationStatus`.
  */
 
 import type {
@@ -64,6 +66,7 @@ async function handleErrorResponse(
 // ============================================================================
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.register.
  * Register a new Web2 principal with email and password.
  *
  * Sends an OTP to the provided email address for verification.
@@ -113,6 +116,7 @@ export async function register(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.verifyEmail. v2 returns the custody seed.
  * Verify the email OTP sent during registration.
  *
  * @param params - Verification parameters
@@ -159,6 +163,7 @@ export async function verifyEmail(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. web2.auth.v2 has no registerKey. verifyEmail and login return the custody seed.
  * Register an Ed25519 public key and propagate the principal to cluster nodes.
  *
  * This is Phase 2 of the registration flow. Requires a verified email
@@ -234,6 +239,7 @@ export async function registerKey(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.resendOtp.
  * Resend the email verification OTP.
  *
  * Has a 60-second cooldown between requests.
@@ -262,6 +268,7 @@ export async function resendOtp(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.forgotPassword.
  * Send a password-reset OTP to a verified email.
  *
  * Has a 60-second cooldown between requests.
@@ -290,6 +297,7 @@ export async function forgotPassword(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.resetPassword. v2 returns the replacement seed.
  * Reset a password using the OTP from forgotPassword.
  *
  * @param params - Reset password parameters
@@ -320,6 +328,7 @@ export async function resetPassword(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. web2.auth.v2 has no verifyCredentials. Use web2.auth.v2.login.
  * Verify Web2 email + password credentials against the Blackbox principal store.
  *
  * **Web2 only** (`chainId = -1`). This function is not available for Web3
@@ -379,6 +388,7 @@ export async function verifyCredentials(
 // ============================================================================
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.deleteAccount with a live session.
  * Step 1 of account deletion: request a deletion-confirmation OTP.
  *
  * Requires the account email, password, and the principalId issued at
@@ -411,6 +421,7 @@ export async function requestAccountDeletion(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. Use web2.auth.v2.deleteAccount with a live session.
  * Step 2 of account deletion: confirm with the emailed OTP. On success the
  * account is soft-deleted (dormant): hidden from all APIs but retained for
  * legal disclosure. Re-registering later with the same email reactivates the
@@ -440,6 +451,7 @@ export async function confirmAccountDeletion(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. web2.auth.v2 has no retry. login, verifyEmail, and resetPassword return nodeRegistrationStatus.
  * Retry node registration for a principal whose initial registration
  * was partial or pending.
  *
@@ -478,6 +490,7 @@ export async function retryNodeRegistration(
 }
 
 /**
+ * @deprecated web2.auth v1 will be removed in March 2027. web2.auth.v2 has no status call. login, verifyEmail, and resetPassword return nodeRegistrationStatus.
  * Check node registration status for a principal.
  *
  * @param principalId - The principal UUID
@@ -516,3 +529,5 @@ export async function nodeRegistrationStatus(
     failedNodes: result.failedNodes ?? [],
   };
 }
+
+export * as v2 from './authV2.js';

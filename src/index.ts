@@ -9,6 +9,7 @@
  *
  * - **keyManagement**: Secret creation, delegation, and ownership management
  * - **blackbox**: Payload and file encryption/decryption via the blackbox API
+ * - **local**: On-device ML-KEM-768 key generation and payload encrypt/decrypt
  * - **commitments**: On-chain encrypted data storage and retrieval
  * - **flows**: High-level orchestrated operations
  *
@@ -116,6 +117,20 @@ export * as keyManagement from './keyManagement/index.js';
  * @public
  */
 export * as blackbox from './blackbox/index.js';
+
+/**
+ * On-device ML-KEM-768 helpers.
+ *
+ * @remarks
+ * `generateKeyPair`, `encryptPayload`, and `decryptPayload` run on the caller.
+ * They do not take `blackboxUrl`, `secretId`, or `chainId`, and they do not
+ * fetch or register a key. The caller supplies the public or private key.
+ * File bytes stay in the app. Pass `base64(dek)` as `plaintext` to wrap a
+ * data key.
+ *
+ * @public
+ */
+export * as local from './local/index.js';
 
 /**
  * On-chain commitment operations for encrypted data storage.

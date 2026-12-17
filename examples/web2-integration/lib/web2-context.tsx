@@ -30,9 +30,9 @@ import type { StoredEd25519Signer } from "./ed25519"
 // Constants
 // ---------------------------------------------------------------------------
 
-/** Default Blackbox URL — change this to your deployment */
-const DEFAULT_BLACKBOX_URL = "https://blackbox.cifersecurity.com"
-// const DEFAULT_BLACKBOX_URL = "http://localhost:3010"
+/** Blackbox URL from .env, or the public deployment when that value is blank. */
+const DEFAULT_BLACKBOX_URL =
+  process.env.NEXT_PUBLIC_BLACKBOX_URL?.trim() || "https://blackbox.cifersecurity.com"
 
 /** Empty until the user enters the organization application key. */
 const DEFAULT_APPLICATION_KEY = ""

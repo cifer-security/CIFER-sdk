@@ -973,3 +973,114 @@ export interface TransmissionHistoryParams extends TransmissionReadParams {
   /** Optional positive safe integer secret id. */
   secretId?: number | bigint;
 }
+
+/**
+ * Custody Ed25519 key returned by v2 login, verifyEmail, and resetPassword.
+ *
+ * `privateKey` is the raw 32-byte seed as lowercase hex.
+ * `publicKey` is the raw 32-byte public key as lowercase hex.
+ * The caller stores the seed. The SDK does not store it and does not open a session.
+ *
+ * @public
+ */
+export interface CustodyKeyResult {
+  /** Principal UUID */
+  principalId: string;
+  /** Raw 32-byte public key, lowercase hex */
+  publicKey: string;
+  /** Raw 32-byte seed, lowercase hex */
+  privateKey: string;
+  /** Quorum status, or the device status when login deliberately skips registration */
+  nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending';
+}
+
+/**
+ * Password login for a new or existing account.
+ *
+ * @public
+ */
+export interface V2PasswordLoginParams {
+  /** Selects the password handler */
+  method: 'password';
+  /** Account email */
+  email: string;
+  /** Account password */
+  password: string;
+  /** Blackbox URL */
+  blackboxUrl: string;
+  /** Custom fetch implementation */
+  fetch?: typeof fetch;
+}
+
+/**
+ * Social login. `email` is sent only when the caller provides it.
+ *
+ * @public
+ */
+export interface V2SocialLoginParams {
+  /** Selects the social handler */
+  method: 'social';
+  /** Sign-in provider */
+  provider: 'google' | 'facebook' | 'apple';
+  /** Provider token */
+  token: string;
+  /** Optional email checked against the token or the stored account */
+  email?: string;
+  /** Blackbox URL */
+  blackboxUrl: string;
+  /** Custom fetch implementation */
+  fetch?: typeof fetch;
+}
+
+/**
+ * v2 login parameters.
+ *
+ * @public
+ */
+export type V2LoginParams = V2PasswordLoginParams | V2SocialLoginParams;
+
+/** @public */
+export interface V2RegisterParams {
+  email: string;
+  password: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2ResendOtpParams {
+  email: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2VerifyEmailParams {
+  email: string;
+  otp: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2ForgotPasswordParams {
+  email: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2ResetPasswordParams {
+  email: string;
+  otp: string;
+  newPassword: string;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}
+
+/** @public */
+export interface V2DeleteAccountParams {
+  session: Web2Session;
+  blackboxUrl: string;
+  fetch?: typeof fetch;
+}

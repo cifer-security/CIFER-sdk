@@ -10,15 +10,18 @@
     "start": "next start",
     "lint": "eslint .",
     "live:transmissions": "tsx scripts/live-transmissions.ts",
-    "test:live-lib": "tsx --test scripts/transmission-live-lib.test.ts"
+    "live:custody-auth": "tsx scripts/live-custody-auth.ts",
+    "test:live-lib": "tsx --test scripts/transmission-live-lib.test.ts",
+    "test:v2-example": "tsx --test scripts/v2-auth-example.test.ts lib/custody-key.test.ts"
   },
   "dependencies": {
     "@noble/ed25519": "^2.2.3",
     "@noble/hashes": "^1.7.1",
     "@radix-ui/react-slot": "^1.1.1",
-    "cifer-sdk": "file:../../",
+    "cifer-sdk": "file:../..",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "firebase": "^13.5.1",
     "lucide-react": "^0.454.0",
     "next": "^15.3.0",
     "react": "^19.1.0",
@@ -35,8 +38,8 @@
     "eslint-config-next": "^15.5.20",
     "postcss": "^8.5",
     "tailwindcss": "^4.1.9",
+    "tsx": "^4.20.6",
     "tw-animate-css": "^1.3.3",
-    "typescript": "^5",
-    "tsx": "^4.20.6"
+    "typescript": "^5"
   }
 }

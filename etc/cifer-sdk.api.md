@@ -45,7 +45,8 @@ declare namespace auth {
         requestAccountDeletion,
         confirmAccountDeletion,
         retryNodeRegistration,
-        nodeRegistrationStatus
+        nodeRegistrationStatus,
+        v2
     }
 }
 
@@ -564,7 +565,7 @@ export class ConfigError extends CiferError {
     constructor(message: string, cause?: Error);
 }
 
-// @public
+// @public @deprecated (undocumented)
 function confirmAccountDeletion(params: ConfirmAccountDeletionParams): Promise<ConfirmAccountDeletionResult>;
 
 // @public
@@ -652,6 +653,14 @@ export interface CreateWeb2SecretResult {
 }
 
 // @public
+export interface CustodyKeyResult {
+    nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending';
+    principalId: string;
+    privateKey: string;
+    publicKey: string;
+}
+
+// @public
 export interface DataConsumption {
     cycleType: string;
     decryption: UsageStats;
@@ -734,8 +743,11 @@ export class DecryptionError extends BlackboxError {
 // @public
 function decryptPayload(params: DecryptPayloadParams): Promise<DecryptPayloadResult>;
 
+// @public (undocumented)
+function decryptPayload_2(params: LocalDecryptPayloadParams): Promise<LocalDecryptPayloadResult>;
+
 // @public
-function decryptPayload_2(params: Web2DecryptPayloadParams): Promise<DecryptPayloadResult>;
+function decryptPayload_3(params: Web2DecryptPayloadParams): Promise<DecryptPayloadResult>;
 
 // @public
 interface DecryptPayloadParams {
@@ -763,6 +775,12 @@ declare namespace delegate {
         setDelegate
     }
 }
+
+// @public (undocumented)
+function deleteAccount(params: V2DeleteAccountParams): Promise<{
+    success: true;
+    message: string;
+}>;
 
 // @public
 function deleteJob(jobId: string, params: DeleteParams): Promise<void>;
@@ -874,8 +892,11 @@ export class EncryptionError extends BlackboxError {
 // @public
 function encryptPayload(params: EncryptPayloadParams): Promise<EncryptPayloadResult>;
 
+// @public (undocumented)
+function encryptPayload_2(params: LocalEncryptPayloadParams): Promise<LocalEncryptPayloadResult>;
+
 // @public
-function encryptPayload_2(params: Web2EncryptPayloadParams): Promise<EncryptPayloadResult>;
+function encryptPayload_3(params: Web2EncryptPayloadParams): Promise<EncryptPayloadResult>;
 
 // @public
 interface EncryptPayloadParams {
@@ -1120,8 +1141,13 @@ export class FlowTimeoutError extends FlowError {
     readonly timeoutMs: number;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function forgotPassword(params: ForgotPasswordParams): Promise<{
+    message: string;
+}>;
+
+// @public (undocumented)
+function forgotPassword_2(params: V2ForgotPasswordParams): Promise<{
     message: string;
 }>;
 
@@ -1131,6 +1157,9 @@ export interface ForgotPasswordParams {
     email: string;
     fetch?: typeof fetch;
 }
+
+// @public (undocumented)
+function generateKeyPair(): Promise<MlKem768KeyPair>;
 
 // @public
 function getByEmail(email: string, blackboxUrl: string, options?: {
@@ -1476,6 +1505,52 @@ export interface ListWeb2SecretsResult {
     success: boolean;
 }
 
+declare namespace local {
+    export {
+        encryptPayload_2 as encryptPayload,
+        LocalEncryptPayloadParams,
+        LocalEncryptPayloadResult,
+        generateKeyPair,
+        MlKem768KeyPair,
+        decryptPayload_2 as decryptPayload,
+        LocalDecryptPayloadParams,
+        LocalDecryptPayloadResult
+    }
+}
+
+// @public (undocumented)
+interface LocalDecryptPayloadParams {
+    // (undocumented)
+    cifer: string;
+    // (undocumented)
+    encryptedMessage: string;
+    inputFormat?: InputFormat;
+    privateKey: string;
+}
+
+// @public (undocumented)
+interface LocalDecryptPayloadResult {
+    // (undocumented)
+    plaintext: string;
+}
+
+// @public (undocumented)
+interface LocalEncryptPayloadParams {
+    outputFormat?: OutputFormat;
+    plaintext: string;
+    publicKey: string;
+}
+
+// @public (undocumented)
+interface LocalEncryptPayloadResult {
+    // (undocumented)
+    cifer: string;
+    // (undocumented)
+    encryptedMessage: string;
+    // (undocumented)
+    outputFormat: OutputFormat;
+}
+
 // @public
 export interface Log {
     address: Address;
@@ -1495,10 +1570,19 @@ export interface LogFilter {
     topics?: (Hex | null)[];
 }
 
+// @public
+function login(params: V2LoginParams): Promise<CustodyKeyResult>;
+
 // @public (undocumented)
 export const MAX_PAYLOAD_BYTES = 16384;
 
-// @public
+// @public (undocumented)
+interface MlKem768KeyPair {
+    privateKey: string;
+    publicKey: string;
+}
+
+// @public @deprecated (undocumented)
 function nodeRegistrationStatus(principalId: string, blackboxUrl: string, options?: {
     fetch?: typeof fetch;
 }): Promise<NodeRegistrationStatusResult>;
@@ -1580,8 +1664,8 @@ declare namespace payload {
 
 declare namespace payload_2 {
     export {
-        encryptPayload_2 as encryptPayload,
-        decryptPayload_2 as decryptPayload,
+        encryptPayload_3 as encryptPayload,
+        decryptPayload_3 as decryptPayload,
         Web2EncryptPayloadParams,
         Web2DecryptPayloadParams
     }
@@ -1677,10 +1761,16 @@ interface ReadParams {
     readClient: ReadClient;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function register(params: RegisterParams): Promise<RegisterResult>;
 
-// @public
+// @public (undocumented)
+function register_2(params: V2RegisterParams): Promise<{
+    principalId: string;
+    message: string;
+}>;
+
+// @public @deprecated (undocumented)
 function registerKey(params: RegisterKeyParams): Promise<RegisterKeyResult>;
 
 // @public
@@ -1715,7 +1805,7 @@ export interface RegisterResult {
     principalId: string;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function requestAccountDeletion(params: RequestAccountDeletionParams): Promise<{
     message: string;
 }>;
@@ -1772,8 +1862,13 @@ export interface RequestTransferOrDelegatePermitParams {
     session: Web2Session;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function resendOtp(params: ResendOtpParams): Promise<{
+    message: string;
+}>;
+
+// @public (undocumented)
+function resendOtp_2(params: V2ResendOtpParams): Promise<{
     message: string;
 }>;
 
@@ -1784,10 +1879,13 @@ export interface ResendOtpParams {
     fetch?: typeof fetch;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function resetPassword(params: ResetPasswordParams): Promise<{
     message: string;
 }>;
+
+// @public
+function resetPassword_2(params: V2ResetPasswordParams): Promise<CustodyKeyResult>;
 
 // @public
 export interface ResetPasswordParams {
@@ -1828,7 +1926,7 @@ interface RetrieveAndDecryptResult {
 // @public
 function retrieveFromLogsThenDecrypt(ctx: FlowContext, params: RetrieveAndDecryptParams, options?: FlowOptions): Promise<FlowResult<RetrieveAndDecryptResult>>;
 
-// @public
+// @public @deprecated (undocumented)
 function retryNodeRegistration(params: RetryNodeRegistrationParams): Promise<RetryNodeRegistrationResult>;
 
 // @public
@@ -2386,13 +2484,115 @@ export interface UseExistingSessionKeyParams {
     sessionPrivateKey: string;
 }
 
+declare namespace v2 {
+    export {
+        login,
+        register_2 as register,
+        resendOtp_2 as resendOtp,
+        verifyEmail_2 as verifyEmail,
+        forgotPassword_2 as forgotPassword,
+        resetPassword_2 as resetPassword,
+        deleteAccount
+    }
+}
+
+// @public (undocumented)
+export interface V2DeleteAccountParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+    // (undocumented)
+    session: Web2Session;
+}
+
+// @public (undocumented)
+export interface V2ForgotPasswordParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+}
+
+// @public
+export type V2LoginParams = V2PasswordLoginParams | V2SocialLoginParams;
+
+// @public
+export interface V2PasswordLoginParams {
+    blackboxUrl: string;
+    email: string;
+    fetch?: typeof fetch;
+    method: 'password';
+    password: string;
+}
+
+// @public (undocumented)
+export interface V2RegisterParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+    // (undocumented)
+    password: string;
+}
+
+// @public (undocumented)
+export interface V2ResendOtpParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+}
+
+// @public (undocumented)
+export interface V2ResetPasswordParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+    // (undocumented)
+    newPassword: string;
+    // (undocumented)
+    otp: string;
+}
+
+// @public
+export interface V2SocialLoginParams {
+    blackboxUrl: string;
+    email?: string;
+    fetch?: typeof fetch;
+    method: 'social';
+    provider: 'google' | 'facebook' | 'apple';
+    token: string;
+}
+
+// @public (undocumented)
+export interface V2VerifyEmailParams {
+    // (undocumented)
+    blackboxUrl: string;
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    fetch?: typeof fetch;
+    // (undocumented)
+    otp: string;
+}
+
 // @public
 function validateForStorage(cifer: Hex | Uint8Array, encryptedMessage: Hex | Uint8Array): void;
 
 // @public
 function verifyCommitmentIntegrity(data: CommitmentData, metadata?: CIFERMetadata): IntegrityResult;
 
-// @public
+// @public @deprecated (undocumented)
 function verifyCredentials(params: VerifyCredentialsParams): Promise<VerifyCredentialsResult>;
 
 // @public
@@ -2409,8 +2609,11 @@ export interface VerifyCredentialsResult {
     valid: true;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function verifyEmail(params: VerifyEmailParams): Promise<VerifyEmailResult>;
+
+// @public
+function verifyEmail_2(params: V2VerifyEmailParams): Promise<CustodyKeyResult>;
 
 // @public
 export interface VerifyEmailParams {

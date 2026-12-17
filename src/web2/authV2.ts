@@ -113,8 +113,7 @@ async function postForCustodyKey(
 /**
  * Log in with a password or a social token.
  *
- * The SDK generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and
- * decrypts the custody seed. The returned `privateKey` is lowercase hex.
+ * The returned `privateKey` is the lowercase hex Ed25519 seed.
  * The caller stores that seed and builds an {@link Ed25519Signer} for
  * `web2.session.createManagedSession`.
  *
@@ -182,8 +181,8 @@ export async function resendOtp(params: V2ResendOtpParams): Promise<{ message: s
 /**
  * Verify a v2 registration OTP.
  *
- * The SDK generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and
- * decrypts the custody seed. The returned `privateKey` is lowercase hex.
+ * The returned `privateKey` is the lowercase hex Ed25519 seed.
+ * There is no separate key-registration call.
  */
 export async function verifyEmail(params: V2VerifyEmailParams): Promise<CustodyKeyResult> {
   return postForCustodyKey(
@@ -213,9 +212,9 @@ export async function forgotPassword(
 /**
  * Reset a v2 password.
  *
- * On 200 the returned `privateKey` is the replacement hex seed. The SDK
- * generates an ephemeral ML-KEM-768 key, sends `mlkemPublicKey`, and decrypts
- * that seed. A 503 throws `Web2AuthError` and returns no seed.
+ * On 200 the returned `privateKey` is the replacement seed as lowercase hex.
+ * Replace the stored signer with that seed. A non-2xx response throws
+ * `Web2AuthError` and returns no seed.
  */
 export async function resetPassword(params: V2ResetPasswordParams): Promise<CustodyKeyResult> {
   return postForCustodyKey(

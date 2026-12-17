@@ -32,3 +32,57 @@ describe('0.6.5 release notes', () => {
     expect(section.toLowerCase()).not.toContain('mlkem');
   });
 });
+
+describe('published auth comments', () => {
+  it('marks each v1 function deprecated without deprecating the v2 export', () => {
+    const auth = read('src/web2/auth.ts');
+    const names = [
+      'register',
+      'verifyEmail',
+      'registerKey',
+      'resendOtp',
+      'forgotPassword',
+      'resetPassword',
+      'verifyCredentials',
+      'requestAccountDeletion',
+      'confirmAccountDeletion',
+      'retryNodeRegistration',
+      'nodeRegistrationStatus',
+    ];
+    for (const name of names) {
+      const start = auth.lastIndexOf('/**', auth.indexOf(`function ${name}`));
+      const comment = auth.slice(start, auth.indexOf('*/', start));
+      expect(comment).toContain('@deprecated web2.auth v1 will be removed in March 2027.');
+    }
+    const fileComment = auth.slice(0, auth.indexOf('import '));
+    expect(fileComment).not.toContain('@deprecated');
+    expect(fileComment).toContain('web2.auth v1 will be removed in March 2027.');
+  });
+
+  it('describes the custody seed without the unwrap', () => {
+    const types = read('src/types/web2.ts');
+    const custody = types.slice(
+      types.lastIndexOf('/**', types.indexOf('export interface CustodyKeyResult')),
+      types.indexOf('export interface CustodyKeyResult'),
+    );
+    expect(custody.toLowerCase()).not.toContain('mlkem');
+    expect(custody).toContain('lowercase hex');
+
+    const v2 = read('src/web2/authV2.ts');
+    for (const name of ['login', 'verifyEmail', 'resetPassword']) {
+      const start = v2.lastIndexOf('/**', v2.indexOf(`function ${name}`));
+      const comment = v2.slice(start, v2.indexOf('*/', start));
+      expect(comment.toLowerCase()).not.toContain('mlkem');
+      expect(comment).toContain('lowercase hex');
+    }
+  });
+
+  it('shows v2 in the web2 module example', () => {
+    const web2 = read('src/web2/index.ts');
+    const example = web2.slice(0, web2.indexOf('export * as auth'));
+    expect(example).toContain('web2.auth.v2.register');
+    expect(example).toContain('web2.auth.v2.verifyEmail');
+    expect(example).not.toContain('registerKey');
+    expect(example).toContain('web2.auth v1 will be removed in March 2027.');
+  });
+});

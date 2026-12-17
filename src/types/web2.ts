@@ -975,13 +975,11 @@ export interface TransmissionHistoryParams extends TransmissionReadParams {
 }
 
 /**
- * Custody Ed25519 key returned by v2 verify, login, and reset.
+ * Custody Ed25519 key returned by v2 login, verifyEmail, and resetPassword.
  *
- * Blackbox wraps the seed as `privateKey.cifer` and `privateKey.encryptedMessage`.
- * `login`, `verifyEmail`, and `resetPassword` generate an ephemeral ML-KEM-768
- * key, send `mlkemPublicKey`, and decrypt that wrap.
- * `privateKey` on this result is the raw 32-byte seed as lowercase hex.
- * The caller stores it. The SDK does not.
+ * `privateKey` is the raw 32-byte seed as lowercase hex.
+ * `publicKey` is the raw 32-byte public key as lowercase hex.
+ * The caller stores the seed. The SDK does not store it and does not open a session.
  *
  * @public
  */

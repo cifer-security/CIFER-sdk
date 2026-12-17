@@ -115,3 +115,10 @@ test("v2 reset replaces the signer only from resetPassword", () => {
   assert.match(page, /setSession\(null\)/)
   assert.doesNotMatch(page, /web2\.auth\.resetPassword|web2\.auth\.forgotPassword/)
 })
+
+test("v2 delete uses the session signature and no OTP", () => {
+  const page = source("app/v2/delete-account/page.tsx")
+  assert.match(page, /web2\.auth\.v2\.deleteAccount/)
+  assert.match(page, /session,\s*blackboxUrl/)
+  assert.doesNotMatch(page, /requestAccountDeletion|confirmAccountDeletion|otp/)
+})

@@ -128,3 +128,19 @@ describe('docusaurus auth sources', () => {
     expect(quick).not.toContain('ed.utils.randomPrivateKey');
   });
 });
+
+describe('skill.md', () => {
+  it('teaches v2 routes for 0.6.5', () => {
+    const skill = read('skill.md');
+    expect(skill).toContain('CIFER SDK (v0.6.5)');
+    expect(skill).toContain('web2.auth v1 will be removed in March 2027.');
+    expect(skill).toContain('web2.auth.v2.register');
+    expect(skill).toContain('web2.auth.v2.login');
+    expect(skill).toContain('web2.auth.v2.verifyEmail');
+    expect(skill).toContain('web2.auth.v2.resetPassword');
+    expect(skill).toContain('web2.auth.v2.deleteAccount');
+    expect(skill).toContain('local.generateKeyPair');
+    expect(skill).not.toContain('registerKey');
+    expect(skill.toLowerCase()).not.toContain('mlkem');
+  });
+});

@@ -106,3 +106,12 @@ test("v2 register verifies through v2 and does not register a device key", () =>
   assert.match(page, /nextSignerAfterCustody/)
   assert.doesNotMatch(page, /registerKey|generateEd25519Signer|web2\.auth\.register\(/)
 })
+
+test("v2 reset replaces the signer only from resetPassword", () => {
+  const page = source("app/v2/reset-password/page.tsx")
+  assert.match(page, /web2\.auth\.v2\.forgotPassword/)
+  assert.match(page, /web2\.auth\.v2\.resetPassword/)
+  assert.match(page, /signerFromCustodySeed/)
+  assert.match(page, /setSession\(null\)/)
+  assert.doesNotMatch(page, /web2\.auth\.resetPassword|web2\.auth\.forgotPassword/)
+})

@@ -1,10 +1,12 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const root = new URL('..', import.meta.url);
+const root = fileURLToPath(new URL('..', import.meta.url));
 
 function read(path: string): string {
-  return readFileSync(new URL(path, root), 'utf8');
+  return readFileSync(`${root}/${path}`, 'utf8');
 }
 
 describe('0.6.5 release notes', () => {
@@ -84,5 +86,24 @@ describe('published auth comments', () => {
     expect(example).toContain('web2.auth.v2.verifyEmail');
     expect(example).not.toContain('registerKey');
     expect(example).toContain('web2.auth v1 will be removed in March 2027.');
+  });
+});
+
+describe('llm.txt generator', () => {
+  it('writes v2 auth, local helpers, and the March 2027 removal', () => {
+    execFileSync(process.execPath, ['scripts/generate-llm-txt.js'], {
+      cwd: root,
+    });
+    const llm = read('docs-site/static/llm.txt');
+    expect(llm).toContain('web2.auth v1 will be removed in March 2027.');
+    expect(llm).toContain('web2.auth.v2.login');
+    expect(llm).toContain('web2.auth.v2.register');
+    expect(llm).toContain('web2.auth.v2.verifyEmail');
+    expect(llm).toContain('web2.auth.v2.resetPassword');
+    expect(llm).toContain('web2.auth.v2.deleteAccount');
+    expect(llm).toContain('local.generateKeyPair');
+    expect(llm).toContain('Version: 0.6.5');
+    expect(llm.toLowerCase()).not.toContain('mlkem');
+    expect(llm).not.toContain('web2.auth.registerKey');
   });
 });

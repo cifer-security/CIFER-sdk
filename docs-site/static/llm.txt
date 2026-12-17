@@ -5,8 +5,8 @@ This file contains complete documentation for the cifer-sdk package.
 AI agents can use this file to understand how to implement CIFER encryption
 in applications. Point your AI assistant to this file for accurate SDK usage.
 
-Generated: 2026-12-07T15:37:07.718Z
-Version: 0.6.4
+Generated: 2026-12-17T13:26:15.905Z
+Version: 0.6.5
 Package: cifer-sdk
 
 ================================================================================
@@ -33,8 +33,10 @@ TABLE OF CONTENTS
    - blackbox.jobs
    - commitments
    - flows
+   - local
 7. WEB2 NAMESPACE REFERENCE
-   - web2.auth
+   - web2.auth.v2
+   - web2.auth v1 (removed in March 2027)
    - web2.session
    - web2.secret
    - web2.delegate
@@ -255,10 +257,16 @@ await walletClient.sendTransaction({ to: txIntent.to, data: txIntent.data, value
 CIFER supports Web2 mode for apps that don't use blockchain wallets.
 Users register with email + password and authenticate via Ed25519-signed sessions.
 
+web2.auth v1 will be removed in March 2027. New code uses web2.auth.v2.
+verifyEmail, login, and resetPassword return the custody seed as lowercase
+64-character hex. The caller stores that seed and builds an Ed25519Signer
+for web2.session.createManagedSession. The caller passes email, password,
+OTP, or a provider token.
+
 Web2 vs Web3:
 | Feature          | Web3                          | Web2                                   |
 |------------------|-------------------------------|----------------------------------------|
-| Auth             | EIP-1193 wallet               | Email + password + Ed25519 key         |
+| Auth             | EIP-1193 wallet               | Email + password. web2.auth.v2 returns the Ed25519 seed |
 | Chain ID         | Real chain ID (e.g. 8453)     | WEB2_CHAIN_ID = -1 (sentinel)          |
 | Block freshness  | RPC eth_blockNumber           | Date.now() (no RPC needed)             |
 | Signer           | Wallet personal_sign          | Session EOA personal_sign              |
@@ -1300,6 +1308,32 @@ Parameters:
 
 
 ================================================================================
+6.7 LOCAL NAMESPACE
+================================================================================
+
+import { local } from 'cifer-sdk';
+
+On-device ML-KEM-768 helpers. They do not take blackboxUrl, secretId,
+chainId, or a session. The caller supplies the key.
+
+local.generateKeyPair(): Promise<{ publicKey: string; privateKey: string }>
+  publicKey is base64 and decodes to 1184 bytes.
+  privateKey is base64 and decodes to 2400 bytes.
+
+local.encryptPayload({ publicKey, plaintext, outputFormat? })
+  outputFormat defaults to 'hex' (0x plus lowercase hex).
+  Pass outputFormat: 'base64' when plaintext is base64 of a 32-byte data key.
+  Returns { cifer, encryptedMessage, outputFormat }.
+
+local.decryptPayload({ privateKey, cifer, encryptedMessage, inputFormat? })
+  inputFormat defaults to 'hex'.
+  Returns { plaintext: string }.
+
+These helpers are separate from web2.auth.v2. Auth callers do not call them.
+Guide: docs-site/docs/guides/local-encryption.md
+
+
+================================================================================
 7. WEB2 NAMESPACE REFERENCE
 ================================================================================
 
@@ -1311,153 +1345,124 @@ import { web2 } from 'cifer-sdk';
 import * as web2 from 'cifer-sdk/web2';
 
 --------------------------------------------------------------------------------
-7.1 web2.auth
+7.1 web2.auth.v2
 --------------------------------------------------------------------------------
 
-register(params): Promise<RegisterResult>
-  Register a new Web2 principal with email and password.
+web2.auth v1 will be removed in March 2027. Use web2.auth.v2.
 
-  Parameters:
-    - email: string
-    - password: string
-    - blackboxUrl: string
-    - fetch?: typeof fetch
+login, verifyEmail, and resetPassword return CustodyKeyResult:
+  {
+    principalId: string,
+    publicKey: string,                 // lowercase 64-char hex
+    privateKey: string,                // lowercase 64-char hex Ed25519 seed
+    nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending',
+  }
 
-  Returns: { principalId: string }
+The caller stores privateKey and builds an Ed25519Signer for
+web2.session.createManagedSession. The SDK does not store the seed and
+does not open the session. v2 has no separate key-registration call,
+no credential-check call, and no node-retry call. nodeRegistrationStatus
+is a field on CustodyKeyResult.
+
+Build the signer from the hex seed with @noble/ed25519:
+
+  function hexToBytes(hex) {
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    }
+    return bytes;
+  }
+
+  const seed = hexToBytes(result.privateKey);
+  const publicKey = await ed.getPublicKeyAsync(seed);
+  const ed25519Signer = {
+    async sign(message) { return ed.signAsync(message, seed); },
+    getPublicKey() { return publicKey; },
+  };
+
+login(params): Promise<CustodyKeyResult>
+  POST /web2/v2/auth/login
+
+  Password:
+    { method: 'password', email, password, blackboxUrl, fetch? }
+
+  Social:
+    { method: 'social', provider, token, email?, blackboxUrl, fetch? }
+    provider is 'google', 'facebook', or 'apple'.
+    email is sent only when the caller sets it.
 
   Example:
-    const result = await web2.auth.register({
+    const result = await web2.auth.v2.login({
+      method: 'password',
       email: 'user@example.com',
       password: 'securePassword123',
       blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
     });
-    // An OTP is sent to the email
 
---------------------------------------------------------------------------------
-
-verifyEmail(params): Promise<VerifyEmailResult>
-  Verify the email OTP sent during registration.
-
-  Parameters:
-    - email: string
-    - otp: string
-    - blackboxUrl: string
-
-  Returns: { emailVerified: boolean }
-
---------------------------------------------------------------------------------
-
-registerKey(params): Promise<RegisterKeyResult>
-  Register an Ed25519 public key for a principal.
-
-  Parameters:
-    - principalId: string
-    - password: string
-    - ed25519Signer: Ed25519Signer
-    - blackboxUrl: string
-
-  Returns: { principalId: string, nodeRegistrationStatus: string }
-
-  NOTE: After registerKey, check nodeRegistrationStatus.
-        If not 'complete', call retryNodeRegistration().
-
---------------------------------------------------------------------------------
-
-resendOtp(params): Promise<ResendOtpResult>
-  Resend the email OTP. 60-second cooldown between requests.
-
-  Parameters:
-    - email: string
-    - blackboxUrl: string
-
---------------------------------------------------------------------------------
-
-forgotPassword(params): Promise<ForgotPasswordResult>
-  Request a password reset OTP. 60-second cooldown.
-
-  Parameters:
-    - email: string
-    - blackboxUrl: string
-
---------------------------------------------------------------------------------
-
-resetPassword(params): Promise<ResetPasswordResult>
-  Reset password using the OTP from forgotPassword.
-
-  Parameters:
-    - email: string
-    - otp: string
-    - newPassword: string
-    - blackboxUrl: string
-
---------------------------------------------------------------------------------
-
-requestAccountDeletion(params): Promise<{ message: string }>
-  Step 1 of account deletion: request a deletion-confirmation OTP.
-  These calls are stateless web2.auth functions, not methods on web2.createClient().
-
-  Parameters:
-    - email: string
-    - password: string
-    - principalId: string
-    - blackboxUrl: string
-    - fetch?: typeof fetch
-
-  Returns: { message: string }
-
-  For anti-enumeration, the Blackbox returns a generic success message.
-  An OTP is sent only when the email, password, and principalId match a
-  verified, active account.
+register(params): Promise<{ principalId: string; message: string }>
+  POST /web2/v2/auth/register
+  Parameters: email, password, blackboxUrl, fetch?
 
   Example:
-    const deletionRequest = await web2.auth.requestAccountDeletion({
+    const reg = await web2.auth.v2.register({
       email: 'user@example.com',
       password: 'securePassword123',
-      principalId: 'your-principal-uuid',
       blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
     });
 
---------------------------------------------------------------------------------
+resendOtp(params): Promise<{ message: string }>
+  POST /web2/v2/auth/resend-otp
+  Parameters: email, blackboxUrl, fetch?
 
-confirmAccountDeletion(params): Promise<ConfirmAccountDeletionResult>
-  Step 2 of account deletion: confirm with the emailed OTP.
+verifyEmail(params): Promise<CustodyKeyResult>
+  POST /web2/v2/auth/verify-email
+  Parameters: email, otp, blackboxUrl, fetch?
+  Returns the custody seed. There is no later key-registration call.
 
-  Parameters:
-    - email: string
-    - otp: string
-    - blackboxUrl: string
-    - fetch?: typeof fetch
+forgotPassword(params): Promise<{ message: string }>
+  POST /web2/v2/auth/forgot-password
+  Parameters: email, blackboxUrl, fetch?
 
-  Returns: { success: true, message: string }
-
-  Confirmation leaves the account soft-deleted (dormant) and hidden from APIs.
-  Re-registering the same email reactivates the same principalId and existing secrets.
-  Clear cached credentials, keys, and sessions after successful confirmation.
+resetPassword(params): Promise<CustodyKeyResult>
+  POST /web2/v2/auth/reset-password
+  Parameters: email, otp, newPassword, blackboxUrl, fetch?
+  Returns the replacement seed. Replace the stored signer with that seed.
 
   Example:
-    const deletionResult = await web2.auth.confirmAccountDeletion({
+    const reset = await web2.auth.v2.resetPassword({
       email: 'user@example.com',
-      otp: '123456',
+      otp: '654321',
+      newPassword: 'newSecurePassword456',
       blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
     });
 
---------------------------------------------------------------------------------
+deleteAccount(params): Promise<{ success: true; message: string }>
+  POST /web2/v2/auth/delete-account
+  Parameters: session, blackboxUrl, fetch?
+  The live session signs the request. This is not an OTP flow and it is
+  not a method on web2.createClient().
 
-retryNodeRegistration(params): Promise<RetryNodeRegistrationResult>
-  Retry registration on failed enclave nodes.
+  Example:
+    const deletion = await web2.auth.v2.deleteAccount({
+      session,
+      blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    });
 
-  Parameters:
-    - principalId: string
-    - blackboxUrl: string
+v1 names, removed in March 2027:
+  register
+  verifyEmail
+  registerKey
+  resendOtp
+  forgotPassword
+  resetPassword
+  verifyCredentials
+  requestAccountDeletion
+  confirmAccountDeletion
+  retryNodeRegistration
+  nodeRegistrationStatus
 
---------------------------------------------------------------------------------
-
-nodeRegistrationStatus(params): Promise<NodeRegistrationStatusResult>
-  Check node registration status.
-
-  Parameters:
-    - principalId: string
-    - blackboxUrl: string
+Do not use those names in new code. web2.auth v1 will be removed in March 2027.
 
 --------------------------------------------------------------------------------
 7.2 web2.session
@@ -2463,48 +2468,46 @@ EXAMPLE 6: WEB2 - EMAIL REGISTRATION + ENCRYPT/DECRYPT
 import { createCiferSdk, web2 } from 'cifer-sdk';
 import * as ed from '@noble/ed25519';
 
+function hexToBytes(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
 async function web2Example() {
   const blackboxUrl = 'https://blackbox.cifersecurity.com:3010';
+  const sdk = await createCiferSdk({
+    blackboxUrl,
+    applicationKey: 'ck_your_organization_key',
+  });
 
-  // Initialize SDK (for readClient)
-  const sdk = await createCiferSdk({ blackboxUrl, applicationKey: 'ck_your_organization_key' });
-
-  // --- Ed25519 key setup ---
-  const privateKey = ed.utils.randomPrivateKey();
-  const publicKey = await ed.getPublicKeyAsync(privateKey);
-
-  const ed25519Signer = {
-    async sign(message) { return ed.signAsync(message, privateKey); },
-    getPublicKey() { return publicKey; },
-  };
-
-  // --- Registration ---
-  const reg = await web2.auth.register({
+  const reg = await web2.auth.v2.register({
     email: 'user@example.com',
     password: 'securePassword123',
     blackboxUrl,
   });
 
-  // (User receives OTP via email)
-  await web2.auth.verifyEmail({
-    email: 'user@example.com', otp: '123456', blackboxUrl,
-  });
-
-  await web2.auth.registerKey({
-    principalId: reg.principalId,
-    password: 'securePassword123',
-    ed25519Signer,
+  const verified = await web2.auth.v2.verifyEmail({
+    email: 'user@example.com',
+    otp: '123456',
     blackboxUrl,
   });
 
-  // --- Session ---
+  const seed = hexToBytes(verified.privateKey);
+  const publicKey = await ed.getPublicKeyAsync(seed);
+  const ed25519Signer = {
+    async sign(message) { return ed.signAsync(message, seed); },
+    getPublicKey() { return publicKey; },
+  };
+
   const session = await web2.session.createManagedSession({
-    principalId: reg.principalId,
+    principalId: verified.principalId,
     ed25519Signer,
     blackboxUrl,
   });
 
-  // --- Create secret ---
   const secret = await web2.secret.createSecret({ session, blackboxUrl });
 
   // --- Encrypt ---

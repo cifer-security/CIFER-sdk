@@ -565,7 +565,7 @@ export class ConfigError extends CiferError {
     constructor(message: string, cause?: Error);
 }
 
-// @public
+// @public @deprecated (undocumented)
 function confirmAccountDeletion(params: ConfirmAccountDeletionParams): Promise<ConfirmAccountDeletionResult>;
 
 // @public
@@ -1141,7 +1141,7 @@ export class FlowTimeoutError extends FlowError {
     readonly timeoutMs: number;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function forgotPassword(params: ForgotPasswordParams): Promise<{
     message: string;
 }>;
@@ -1582,7 +1582,7 @@ interface MlKem768KeyPair {
     publicKey: string;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function nodeRegistrationStatus(principalId: string, blackboxUrl: string, options?: {
     fetch?: typeof fetch;
 }): Promise<NodeRegistrationStatusResult>;
@@ -1761,7 +1761,7 @@ interface ReadParams {
     readClient: ReadClient;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function register(params: RegisterParams): Promise<RegisterResult>;
 
 // @public (undocumented)
@@ -1770,7 +1770,7 @@ function register_2(params: V2RegisterParams): Promise<{
     message: string;
 }>;
 
-// @public
+// @public @deprecated (undocumented)
 function registerKey(params: RegisterKeyParams): Promise<RegisterKeyResult>;
 
 // @public
@@ -1805,7 +1805,7 @@ export interface RegisterResult {
     principalId: string;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function requestAccountDeletion(params: RequestAccountDeletionParams): Promise<{
     message: string;
 }>;
@@ -1862,7 +1862,7 @@ export interface RequestTransferOrDelegatePermitParams {
     session: Web2Session;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function resendOtp(params: ResendOtpParams): Promise<{
     message: string;
 }>;
@@ -1879,12 +1879,12 @@ export interface ResendOtpParams {
     fetch?: typeof fetch;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function resetPassword(params: ResetPasswordParams): Promise<{
     message: string;
 }>;
 
-// @public (undocumented)
+// @public
 function resetPassword_2(params: V2ResetPasswordParams): Promise<CustodyKeyResult>;
 
 // @public
@@ -1926,7 +1926,7 @@ interface RetrieveAndDecryptResult {
 // @public
 function retrieveFromLogsThenDecrypt(ctx: FlowContext, params: RetrieveAndDecryptParams, options?: FlowOptions): Promise<FlowResult<RetrieveAndDecryptResult>>;
 
-// @public
+// @public @deprecated (undocumented)
 function retryNodeRegistration(params: RetryNodeRegistrationParams): Promise<RetryNodeRegistrationResult>;
 
 // @public
@@ -2592,7 +2592,7 @@ function validateForStorage(cifer: Hex | Uint8Array, encryptedMessage: Hex | Uin
 // @public
 function verifyCommitmentIntegrity(data: CommitmentData, metadata?: CIFERMetadata): IntegrityResult;
 
-// @public
+// @public @deprecated (undocumented)
 function verifyCredentials(params: VerifyCredentialsParams): Promise<VerifyCredentialsResult>;
 
 // @public
@@ -2609,10 +2609,10 @@ export interface VerifyCredentialsResult {
     valid: true;
 }
 
-// @public
+// @public @deprecated (undocumented)
 function verifyEmail(params: VerifyEmailParams): Promise<VerifyEmailResult>;
 
-// @public (undocumented)
+// @public
 function verifyEmail_2(params: V2VerifyEmailParams): Promise<CustodyKeyResult>;
 
 // @public

@@ -107,3 +107,24 @@ describe('llm.txt generator', () => {
     expect(llm).not.toContain('web2.auth.registerKey');
   });
 });
+
+describe('docusaurus auth sources', () => {
+  it('leads the account guide and quick start with v2', () => {
+    const guide = read('docs-site/docs/guides/web2/authentication.md');
+    const quick = read('docs-site/docs/getting-started/quick-start-web2.md');
+    const concepts = read('docs-site/docs/getting-started/concepts.md');
+    const intro = read('docs-site/docs/intro.md');
+
+    for (const page of [guide, quick, concepts, intro]) {
+      expect(page).toContain('web2.auth v1 will be removed in March 2027.');
+      expect(page.toLowerCase()).not.toContain('mlkem');
+    }
+
+    expect(guide.indexOf('web2.auth.v2.register')).toBeLessThan(guide.indexOf('## v1 auth'));
+    expect(guide).toContain('web2.auth.v2.login');
+    expect(guide).toContain('web2.auth.v2.deleteAccount');
+    expect(quick).toContain('web2.auth.v2.verifyEmail');
+    expect(quick).not.toContain('registerKey');
+    expect(quick).not.toContain('ed.utils.randomPrivateKey');
+  });
+});

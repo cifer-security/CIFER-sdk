@@ -14,6 +14,10 @@ This guide covers **Web2** (email + password) usage. If you want to use CIFER wi
 Point your AI agent (ChatGPT, Claude, Cursor, etc.) to [`llm.txt`](/llm.txt) — a comprehensive plaintext reference designed for AI consumption. This helps agents understand the SDK and implement features more accurately.
 :::
 
+:::warning v1 auth will be removed
+web2.auth v1 will be removed in March 2027. This page uses `web2.auth.v2`.
+:::
+
 ## 1. Initialize the SDK and Create a Client
 
 ```typescript
@@ -39,9 +43,25 @@ console.log('SDK ready');
 `web2.createClient()` stores `blackboxUrl`, `readClient`, and your session internally so you don't need to pass them on every call. This is the recommended way to use Web2 mode.
 :::
 
-## 2. Set Up an Ed25519 Signer
+## 2. Register and read the seed
 
-Web2 mode uses Ed25519 keys for authentication. Install a signing library:
+```typescript
+const reg = await web2.auth.v2.register({
+  email: 'user@example.com',
+  password: 'securePassword123',
+  blackboxUrl: sdk.blackboxUrl,
+});
+
+const verified = await web2.auth.v2.verifyEmail({
+  email: 'user@example.com',
+  otp: '123456',
+  blackboxUrl: sdk.blackboxUrl,
+});
+```
+
+`verified.privateKey` is the lowercase 64-character seed. Store it. An existing account calls `web2.auth.v2.login` with `method: 'password'` and receives the same shape.
+
+## 3. Build the signer from that seed
 
 ```bash
 npm install @noble/ed25519
@@ -50,12 +70,19 @@ npm install @noble/ed25519
 ```typescript
 import * as ed from '@noble/ed25519';
 
-const privateKey = ed.utils.randomPrivateKey();
-const publicKey = await ed.getPublicKeyAsync(privateKey);
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
 
+const seed = hexToBytes(verified.privateKey);
+const publicKey = await ed.getPublicKeyAsync(seed);
 const ed25519Signer = {
   async sign(message: Uint8Array): Promise<Uint8Array> {
-    return ed.signAsync(message, privateKey);
+    return ed.signAsync(message, seed);
   },
   getPublicKey(): Uint8Array {
     return publicKey;
@@ -63,38 +90,9 @@ const ed25519Signer = {
 };
 ```
 
-:::warning Store Your Key Securely
-Save the Ed25519 private key securely (e.g. environment variable, HSM, or secret manager). You'll need it to create sessions later.
+:::warning Store the seed
+Save the hex seed in a secret manager. A later `web2.auth.v2.login` returns it again. `web2.auth.v2.resetPassword` returns a new seed and replaces this one.
 :::
-
-## 3. Register and Verify Email
-
-```typescript
-// Register
-const reg = await web2.auth.register({
-  email: 'user@example.com',
-  password: 'securePassword123',
-  blackboxUrl: sdk.blackboxUrl,
-});
-
-console.log('Principal ID:', reg.principalId);
-// An OTP has been sent to your email
-
-// Verify email with the OTP
-await web2.auth.verifyEmail({
-  email: 'user@example.com',
-  otp: '123456', // OTP from email
-  blackboxUrl: sdk.blackboxUrl,
-});
-
-// Register your Ed25519 key
-await web2.auth.registerKey({
-  principalId: reg.principalId,
-  password: 'securePassword123',
-  ed25519Signer,
-  blackboxUrl: sdk.blackboxUrl,
-});
-```
 
 ## 4. Create a Session
 
@@ -102,7 +100,7 @@ Sessions authenticate your API calls. Using the client, the session is stored au
 
 ```typescript
 await client.createManagedSession({
-  principalId: reg.principalId,
+  principalId: verified.principalId,
   ed25519Signer,
 });
 
@@ -154,26 +152,42 @@ async function main() {
     readClient: sdk.readClient,
   });
 
-  // 2. Ed25519 key setup
-  const privateKey = ed.utils.randomPrivateKey();
-  const publicKey = await ed.getPublicKeyAsync(privateKey);
-  const ed25519Signer = {
-    async sign(message: Uint8Array) { return ed.signAsync(message, privateKey); },
-    getPublicKey() { return publicKey; },
-  };
-
-  // 3. Register + verify
-  const reg = await web2.auth.register({
+  // 2. Register and read the seed
+  const reg = await web2.auth.v2.register({
     email: 'user@example.com',
     password: 'securePassword123',
-    blackboxUrl,
+    blackboxUrl: sdk.blackboxUrl,
   });
-  await web2.auth.verifyEmail({ email: 'user@example.com', otp: '123456', blackboxUrl });
-  await web2.auth.registerKey({ principalId: reg.principalId, password: 'securePassword123', ed25519Signer, blackboxUrl });
+
+  const verified = await web2.auth.v2.verifyEmail({
+    email: 'user@example.com',
+    otp: '123456',
+    blackboxUrl: sdk.blackboxUrl,
+  });
+
+  // 3. Build the signer from that seed
+  function hexToBytes(hex: string): Uint8Array {
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    }
+    return bytes;
+  }
+
+  const seed = hexToBytes(verified.privateKey);
+  const publicKey = await ed.getPublicKeyAsync(seed);
+  const ed25519Signer = {
+    async sign(message: Uint8Array): Promise<Uint8Array> {
+      return ed.signAsync(message, seed);
+    },
+    getPublicKey(): Uint8Array {
+      return publicKey;
+    },
+  };
 
   // 4. Create session (auto-stored in client)
   await client.createManagedSession({
-    principalId: reg.principalId,
+    principalId: verified.principalId,
     ed25519Signer,
   });
 
@@ -205,7 +219,7 @@ You can also use the stateless `web2.*` functions directly. This requires passin
 ```typescript
 // Create session
 const session = await web2.session.createManagedSession({
-  principalId: reg.principalId,
+  principalId: verified.principalId,
   ed25519Signer,
   blackboxUrl,
 });

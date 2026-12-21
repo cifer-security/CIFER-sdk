@@ -49,15 +49,17 @@ async function openCustodyResponse(body: unknown, mlkemPrivateKey: string): Prom
     throw new Web2AuthError('Custody key response is invalid');
   }
   const record = body as Record<string, unknown>;
-  const { principalId, publicKey, privateKey, nodeRegistrationStatus } = record;
+  const { principalId, email, publicKey, privateKey, nodeRegistrationStatus } = record;
   const statusOk =
     nodeRegistrationStatus === 'complete' ||
     nodeRegistrationStatus === 'partial' ||
     nodeRegistrationStatus === 'failed' ||
     nodeRegistrationStatus === 'pending';
+  const emailOk = email === undefined || (typeof email === 'string' && email.includes('@'));
   if (
     typeof principalId !== 'string' ||
     principalId.length === 0 ||
+    !emailOk ||
     typeof publicKey !== 'string' ||
     !HEX_64.test(publicKey) ||
     !isWrap(privateKey) ||
@@ -85,6 +87,7 @@ async function openCustodyResponse(body: unknown, mlkemPrivateKey: string): Prom
   }
   return {
     principalId,
+    ...(typeof email === 'string' ? { email } : {}),
     publicKey,
     privateKey: plaintext,
     nodeRegistrationStatus: nodeRegistrationStatus as CustodyKeyResult['nodeRegistrationStatus'],

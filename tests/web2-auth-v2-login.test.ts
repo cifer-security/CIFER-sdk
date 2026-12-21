@@ -230,7 +230,15 @@ describe('web2.auth.v2.login social', () => {
   });
 
   it('posts the provider token and omits email when it was not passed', async () => {
-    mockCustody('partial', 'p-social');
+    vi.mocked(fetch).mockImplementation(async (_url, init) =>
+      wrappedCustodyResponse(init, {
+        principalId: 'p-social',
+        publicKey,
+        seed: privateKey,
+        nodeRegistrationStatus: 'partial',
+        email: 'person@example.com',
+      }),
+    );
 
     const result = await login({
       method: 'social',
@@ -242,6 +250,7 @@ describe('web2.auth.v2.login social', () => {
     expect(result.principalId).toBe('p-social');
     expect(result.privateKey).toBe(privateKey);
     expect(result.nodeRegistrationStatus).toBe('partial');
+    expect(result.email).toBe('person@example.com');
     const body = sentBody();
     expect(body).toMatchObject({
       method: 'social',

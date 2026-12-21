@@ -7,6 +7,7 @@ export async function wrappedCustodyResponse(
     publicKey: string;
     seed: string;
     nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending';
+    email?: string;
   },
 ): Promise<Response> {
   const sent = JSON.parse(String(init?.body)) as { mlkemPublicKey?: string };
@@ -27,6 +28,7 @@ export async function wrappedCustodyResponse(
         encryptedMessage: wrapped.encryptedMessage,
       },
       nodeRegistrationStatus: fields.nodeRegistrationStatus,
+      ...(fields.email ? { email: fields.email } : {}),
     }),
     { status: 200 },
   );

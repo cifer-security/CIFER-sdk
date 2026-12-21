@@ -986,6 +986,8 @@ export interface TransmissionHistoryParams extends TransmissionReadParams {
 export interface CustodyKeyResult {
   /** Principal UUID */
   principalId: string;
+  /** Account email. Present on social login. */
+  email?: string;
   /** Raw 32-byte public key, lowercase hex */
   publicKey: string;
   /** Raw 32-byte seed, lowercase hex */

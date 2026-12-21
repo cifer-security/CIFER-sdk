@@ -40,6 +40,7 @@ describe('existing web2.auth routes', () => {
       'http://localhost:3010/web2/auth/reset-password',
     ]);
     expect(auth.v2.login).toEqual(expect.any(Function));
+    expect(auth.v2.verifySocial).toEqual(expect.any(Function));
     expect(auth.v2.resetPassword).toEqual(expect.any(Function));
   });
 });

@@ -5,7 +5,7 @@ This file contains complete documentation for the cifer-sdk package.
 AI agents can use this file to understand how to implement CIFER encryption
 in applications. Point your AI assistant to this file for accurate SDK usage.
 
-Generated: 2026-12-21T13:37:23.960Z
+Generated: 2026-12-21T15:21:54.523Z
 Version: 0.6.6
 Package: cifer-sdk
 
@@ -1360,8 +1360,10 @@ login, verifyEmail, and resetPassword return CustodyKeyResult:
 
 The caller stores privateKey and builds an Ed25519Signer for
 web2.session.createManagedSession. The SDK does not store the seed and
-does not open the session. v2 has no separate key-registration call,
-no credential-check call, and no node-retry call. nodeRegistrationStatus
+does not open the session. v2 has no separate key-registration call
+and no node-retry call. Social unlock uses web2.auth.v2.verifySocial.
+Password unlock still uses web2.auth.verifyCredentials until the
+March 2027 removal. nodeRegistrationStatus
 is a field on CustodyKeyResult.
 
 Build the signer from the hex seed with @noble/ed25519:
@@ -1397,6 +1399,21 @@ login(params): Promise<CustodyKeyResult>
       method: 'password',
       email: 'user@example.com',
       password: 'securePassword123',
+      blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+    });
+
+verifySocial(params): Promise<{ valid: true, principalId: string }>
+  POST /web2/v2/auth/verify-social
+  Parameters: provider, token, blackboxUrl, fetch?
+  provider is 'google', 'facebook', or 'apple'.
+  Does not create a session and does not return a custody key.
+  Apps store provider and token, reuse the token while it is unexpired,
+  and obtain a new provider token only after expiry.
+
+  Example:
+    const result = await web2.auth.v2.verifySocial({
+      provider: 'google',
+      token: storedProviderToken,
       blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
     });
 

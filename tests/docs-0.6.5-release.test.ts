@@ -116,10 +116,26 @@ describe('llm.txt generator', () => {
     expect(llm).toContain('web2.auth.v2.verifyEmail');
     expect(llm).toContain('web2.auth.v2.resetPassword');
     expect(llm).toContain('web2.auth.v2.deleteAccount');
+    expect(llm).toContain('web2.auth.v2.verifySocial');
     expect(llm).toContain('local.generateKeyPair');
     expect(llm).toContain('Version: 0.6.6');
     expect(llm.toLowerCase()).not.toContain('mlkem');
     expect(llm).not.toContain('web2.auth.registerKey');
+  });
+});
+
+describe('verifySocial docs', () => {
+  it('documents the v2 social token check', () => {
+    const notes = read('CHANGELOG.md');
+    const unreleased = notes.slice(notes.indexOf('## [Unreleased]'), notes.indexOf('## [0.6.6]'));
+    expect(unreleased).toContain('web2.auth.v2.verifySocial');
+    expect(unreleased).toContain('POST /web2/v2/auth/verify-social');
+
+    const skill = read('skill.md');
+    expect(skill).toContain('web2.auth.v2.verifySocial');
+
+    const guide = read('docs-site/docs/guides/web2/authentication.md');
+    expect(guide).toContain('web2.auth.v2.verifySocial');
   });
 });
 

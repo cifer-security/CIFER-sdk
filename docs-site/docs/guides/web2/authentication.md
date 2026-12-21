@@ -158,6 +158,16 @@ const social = await web2.auth.v2.login({
 });
 ```
 
+Social unlock after inactivity uses `web2.auth.v2.verifySocial`. Store `provider` and `token`. Reuse the token while it is unexpired. Blackbox only checks the token you send.
+
+```typescript
+const checked = await web2.auth.v2.verifySocial({
+  provider: 'google',
+  token: storedProviderToken,
+  blackboxUrl: 'https://blackbox.cifersecurity.com:3010',
+});
+```
+
 ## Ed25519 signer from the seed
 
 The SDK uses a bring-your-own-library `Ed25519Signer`:
@@ -329,7 +339,7 @@ These v1 functions stay callable until that removal:
 | `web2.auth.resendOtp` | `web2.auth.v2.resendOtp` |
 | `web2.auth.forgotPassword` | `web2.auth.v2.forgotPassword` |
 | `web2.auth.resetPassword` | `web2.auth.v2.resetPassword` (returns the replacement seed) |
-| `web2.auth.verifyCredentials` | `web2.auth.v2.login` |
+| `web2.auth.verifyCredentials` | password: keep v1 until March 2027. Social unlock: `web2.auth.v2.verifySocial` |
 | `web2.auth.requestAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
 | `web2.auth.confirmAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
 | `web2.auth.retryNodeRegistration` | none; read `nodeRegistrationStatus` on the v2 result |

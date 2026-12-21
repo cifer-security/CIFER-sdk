@@ -328,7 +328,7 @@ export async function resetPassword(
 }
 
 /**
- * @deprecated web2.auth v1 will be removed in March 2027. web2.auth.v2 has no verifyCredentials. Use web2.auth.v2.login.
+ * @deprecated web2.auth v1 will be removed in March 2027. Password unlock stays on v1 verifyCredentials until March 2027. Social unlock uses web2.auth.v2.verifySocial.
  * Verify Web2 email + password credentials against the Blackbox principal store.
  *
  * **Web2 only** (`chainId = -1`). This function is not available for Web3

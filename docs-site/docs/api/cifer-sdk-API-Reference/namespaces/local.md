@@ -1,4 +1,4 @@
-[**cifer-sdk API Reference v0.6.5**](../../index.md)
+[**cifer-sdk API Reference v0.6.6**](../../index.md)
 
 ***
 
@@ -20,7 +20,7 @@ data key.
 
 ### LocalDecryptPayloadParams
 
-Defined in: [local/decrypt.ts:10](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L10)
+Defined in: [local/decrypt.ts:10](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L10)
 
 #### Properties
 
@@ -28,7 +28,7 @@ Defined in: [local/decrypt.ts:10](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **privateKey**: `string`
 
-Defined in: [local/decrypt.ts:12](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L12)
+Defined in: [local/decrypt.ts:12](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L12)
 
 Base64 ML-KEM-768 private key. Raw length 2400.
 
@@ -36,19 +36,19 @@ Base64 ML-KEM-768 private key. Raw length 2400.
 
 > **cifer**: `string`
 
-Defined in: [local/decrypt.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L13)
+Defined in: [local/decrypt.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L13)
 
 ##### encryptedMessage
 
 > **encryptedMessage**: `string`
 
-Defined in: [local/decrypt.ts:14](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L14)
+Defined in: [local/decrypt.ts:14](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L14)
 
 ##### inputFormat?
 
 > `optional` **inputFormat**: [`InputFormat`](../../index.md#inputformat)
 
-Defined in: [local/decrypt.ts:16](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L16)
+Defined in: [local/decrypt.ts:16](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L16)
 
 Default 'hex', matching encryptPayload outputFormat default.
 
@@ -56,7 +56,7 @@ Default 'hex', matching encryptPayload outputFormat default.
 
 ### LocalDecryptPayloadResult
 
-Defined in: [local/decrypt.ts:19](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L19)
+Defined in: [local/decrypt.ts:19](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L19)
 
 #### Properties
 
@@ -64,13 +64,13 @@ Defined in: [local/decrypt.ts:19](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **plaintext**: `string`
 
-Defined in: [local/decrypt.ts:20](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L20)
+Defined in: [local/decrypt.ts:20](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L20)
 
 ***
 
 ### LocalEncryptPayloadParams
 
-Defined in: [local/encrypt.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L13)
+Defined in: [local/encrypt.ts:13](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L13)
 
 #### Properties
 
@@ -78,7 +78,7 @@ Defined in: [local/encrypt.ts:13](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **publicKey**: `string`
 
-Defined in: [local/encrypt.ts:15](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L15)
+Defined in: [local/encrypt.ts:15](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L15)
 
 Base64 ML-KEM-768 public key. Raw length 1184. The caller supplies it.
 
@@ -86,7 +86,7 @@ Base64 ML-KEM-768 public key. Raw length 1184. The caller supplies it.
 
 > **plaintext**: `string`
 
-Defined in: [local/encrypt.ts:17](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L17)
+Defined in: [local/encrypt.ts:17](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L17)
 
 UTF-8 string. A DEK wrap passes base64(DEK), not raw bytes.
 
@@ -94,7 +94,7 @@ UTF-8 string. A DEK wrap passes base64(DEK), not raw bytes.
 
 > `optional` **outputFormat**: [`OutputFormat`](../../index.md#outputformat)
 
-Defined in: [local/encrypt.ts:19](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L19)
+Defined in: [local/encrypt.ts:19](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L19)
 
 Default 'hex'. Use 'base64' when wrapping a data key.
 
@@ -102,7 +102,7 @@ Default 'hex'. Use 'base64' when wrapping a data key.
 
 ### LocalEncryptPayloadResult
 
-Defined in: [local/encrypt.ts:22](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L22)
+Defined in: [local/encrypt.ts:22](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L22)
 
 #### Properties
 
@@ -110,25 +110,25 @@ Defined in: [local/encrypt.ts:22](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **cifer**: `string`
 
-Defined in: [local/encrypt.ts:23](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L23)
+Defined in: [local/encrypt.ts:23](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L23)
 
 ##### encryptedMessage
 
 > **encryptedMessage**: `string`
 
-Defined in: [local/encrypt.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L24)
+Defined in: [local/encrypt.ts:24](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L24)
 
 ##### outputFormat
 
 > **outputFormat**: [`OutputFormat`](../../index.md#outputformat)
 
-Defined in: [local/encrypt.ts:25](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L25)
+Defined in: [local/encrypt.ts:25](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L25)
 
 ***
 
 ### MlKem768KeyPair
 
-Defined in: [local/keys.ts:8](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/keys.ts#L8)
+Defined in: [local/keys.ts:8](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/keys.ts#L8)
 
 #### Properties
 
@@ -136,7 +136,7 @@ Defined in: [local/keys.ts:8](https://github.com/cifer-security/CIFER-sdk/blob/3
 
 > **publicKey**: `string`
 
-Defined in: [local/keys.ts:10](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/keys.ts#L10)
+Defined in: [local/keys.ts:10](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/keys.ts#L10)
 
 Base64. Raw length 1184.
 
@@ -144,7 +144,7 @@ Base64. Raw length 1184.
 
 > **privateKey**: `string`
 
-Defined in: [local/keys.ts:12](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/keys.ts#L12)
+Defined in: [local/keys.ts:12](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/keys.ts#L12)
 
 Base64. Raw length 2400.
 
@@ -154,7 +154,7 @@ Base64. Raw length 2400.
 
 > **decryptPayload**(`params`): `Promise`\<[`LocalDecryptPayloadResult`](#localdecryptpayloadresult)\>
 
-Defined in: [local/decrypt.ts:69](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/decrypt.ts#L69)
+Defined in: [local/decrypt.ts:69](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/decrypt.ts#L69)
 
 #### Parameters
 
@@ -172,7 +172,7 @@ Defined in: [local/decrypt.ts:69](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **encryptPayload**(`params`): `Promise`\<[`LocalEncryptPayloadResult`](#localencryptpayloadresult)\>
 
-Defined in: [local/encrypt.ts:60](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/encrypt.ts#L60)
+Defined in: [local/encrypt.ts:60](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/encrypt.ts#L60)
 
 #### Parameters
 
@@ -190,7 +190,7 @@ Defined in: [local/encrypt.ts:60](https://github.com/cifer-security/CIFER-sdk/bl
 
 > **generateKeyPair**(): `Promise`\<[`MlKem768KeyPair`](#mlkem768keypair)\>
 
-Defined in: [local/keys.ts:15](https://github.com/cifer-security/CIFER-sdk/blob/3c22daeb31cd44403fdf94e8e3a72c318b7a2bd2/src/local/keys.ts#L15)
+Defined in: [local/keys.ts:15](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/local/keys.ts#L15)
 
 #### Returns
 

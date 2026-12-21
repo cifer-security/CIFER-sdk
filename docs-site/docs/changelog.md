@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`web2.auth.v2.verifySocial()`** — Check a stored social provider token without signing in. `POST /web2/v2/auth/verify-social` with `{ provider, token }`. Success returns `{ valid: true, principalId }`. The call does not create a session and does not return a custody key. Invalid input or a rejected token throws `Web2AuthError`. Apps store `provider` and `token`, reuse the token while it is unexpired, and obtain a new provider token only after expiry. Blackbox only checks the token the app sends. Usual lifetimes: Google ID token about 1 hour, Apple identity token about 10 minutes, Facebook mobile access token often about 60 days. Password unlock stays on `web2.auth.verifyCredentials` until the March 2027 v1 removal.
+
 ---
 
 ## [0.6.6] - 2026-12-21

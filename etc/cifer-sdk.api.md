@@ -654,6 +654,7 @@ export interface CreateWeb2SecretResult {
 
 // @public
 export interface CustodyKeyResult {
+    email?: string;
     nodeRegistrationStatus: 'complete' | 'partial' | 'failed' | 'pending';
     principalId: string;
     privateKey: string;
@@ -2487,6 +2488,7 @@ export interface UseExistingSessionKeyParams {
 declare namespace v2 {
     export {
         login,
+        verifySocial,
         register_2 as register,
         resendOtp_2 as resendOtp,
         verifyEmail_2 as verifyEmail,
@@ -2587,6 +2589,20 @@ export interface V2VerifyEmailParams {
 }
 
 // @public
+export interface V2VerifySocialParams {
+    blackboxUrl: string;
+    fetch?: typeof fetch;
+    provider: 'google' | 'facebook' | 'apple';
+    token: string;
+}
+
+// @public
+export interface V2VerifySocialResult {
+    principalId: string;
+    valid: true;
+}
+
+// @public
 function validateForStorage(cifer: Hex | Uint8Array, encryptedMessage: Hex | Uint8Array): void;
 
 // @public
@@ -2628,6 +2644,9 @@ export interface VerifyEmailResult {
     emailVerified: boolean;
     principalId: string;
 }
+
+// @public
+function verifySocial(params: V2VerifySocialParams): Promise<V2VerifySocialResult>;
 
 declare namespace web2 {
     export {

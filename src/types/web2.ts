@@ -1035,6 +1035,34 @@ export interface V2SocialLoginParams {
 }
 
 /**
+ * Check a stored social provider token without signing in.
+ *
+ * @public
+ */
+export interface V2VerifySocialParams {
+  /** Sign-in provider */
+  provider: 'google' | 'facebook' | 'apple';
+  /** Provider token the app stored at login or last refresh */
+  token: string;
+  /** Blackbox URL */
+  blackboxUrl: string;
+  /** Custom fetch implementation */
+  fetch?: typeof fetch;
+}
+
+/**
+ * Result of checking a social provider token.
+ *
+ * @public
+ */
+export interface V2VerifySocialResult {
+  /** Always `true` on success (errors throw {@link Web2AuthError}) */
+  valid: true;
+  /** The principal UUID */
+  principalId: string;
+}
+
+/**
  * v2 login parameters.
  *
  * @public

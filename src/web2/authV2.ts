@@ -1,6 +1,7 @@
 /**
  * @module web2/auth/v2
- * @description Web2 v2 auth. Returns the custody key to the caller.
+ * @description Web2 v2 auth. login, verifyEmail, and resetPassword return the custody key to the caller.
+ * verifySocial does not return a custody key.
  * Does not store that key and does not open a session.
  */
 
@@ -13,6 +14,8 @@ import type {
   V2ResendOtpParams,
   V2ResetPasswordParams,
   V2VerifyEmailParams,
+  V2VerifySocialParams,
+  V2VerifySocialResult,
 } from '../types/web2.js';
 import { WEB2_CHAIN_ID } from '../types/common.js';
 import { signDataString } from '../internal/auth/signer.js';
@@ -149,6 +152,45 @@ export async function login(params: V2LoginParams): Promise<CustodyKeyResult> {
   }
 
   return postForCustodyKey('/web2/v2/auth/login', params.blackboxUrl, body, params.fetch);
+}
+
+/**
+ * Check that a stored social token is still authentic and that the linked
+ * CIFER account is still active.
+ *
+ * This does **not** create a session and does **not** return a custody key.
+ * The app stores `provider` and `token`, reuses the token while it is
+ * unexpired, and obtains a new provider token only after expiry.
+ *
+ * @param params - Provider, token, and Blackbox URL
+ * @returns `{ valid: true, principalId }`
+ * @throws {@link Web2AuthError} on invalid input or a rejected token
+ */
+export async function verifySocial(
+  params: V2VerifySocialParams
+): Promise<V2VerifySocialResult> {
+  if (params.provider !== 'google' && params.provider !== 'facebook' && params.provider !== 'apple') {
+    throw new Web2AuthError('provider must be google, facebook, or apple');
+  }
+  if (typeof params.token !== 'string' || params.token.length === 0) {
+    throw new Web2AuthError('token is required');
+  }
+
+  const fetchFn = withApplicationKey(params.fetch ?? fetch);
+  const endpoint = '/web2/v2/auth/verify-social';
+  const response = await fetchFn(`${normalizeUrl(params.blackboxUrl)}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      provider: params.provider,
+      token: params.token,
+    }),
+  });
+  if (!response.ok) {
+    await handleErrorResponse(response, endpoint);
+  }
+  const body = (await response.json()) as { valid: true; principalId: string };
+  return { valid: true, principalId: body.principalId };
 }
 
 export async function register(

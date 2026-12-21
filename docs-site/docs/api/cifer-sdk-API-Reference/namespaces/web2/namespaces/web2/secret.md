@@ -16,7 +16,7 @@ Web2 secret creation and listing
 
 > **createSecret**(`params`): `Promise`\<[`CreateWeb2SecretResult`](../../../../../index.md#createweb2secretresult)\>
 
-Defined in: [web2/secret.ts:69](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/secret.ts#L69)
+Defined in: [web2/secret.ts:69](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/secret.ts#L69)
 
 Create a new Web2 secret.
 
@@ -56,7 +56,7 @@ console.log('Secret ID:', result.secretId);
 
 > **listSecrets**(`params`): `Promise`\<[`ListWeb2SecretsResult`](../../../../../index.md#listweb2secretsresult)\>
 
-Defined in: [web2/secret.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/secret.ts#L120)
+Defined in: [web2/secret.ts:120](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/secret.ts#L120)
 
 List all Web2 secrets for the current principal.
 

@@ -339,11 +339,12 @@ These v1 functions stay callable until that removal:
 | `web2.auth.resendOtp` | `web2.auth.v2.resendOtp` |
 | `web2.auth.forgotPassword` | `web2.auth.v2.forgotPassword` |
 | `web2.auth.resetPassword` | `web2.auth.v2.resetPassword` (returns the replacement seed) |
-| `web2.auth.verifyCredentials` | password: keep v1 until March 2027. Social unlock: `web2.auth.v2.verifySocial` |
 | `web2.auth.requestAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
 | `web2.auth.confirmAccountDeletion` | `web2.auth.v2.deleteAccount({ session, blackboxUrl })` |
 | `web2.auth.retryNodeRegistration` | none; read `nodeRegistrationStatus` on the v2 result |
 | `web2.auth.nodeRegistrationStatus` | none; read `nodeRegistrationStatus` on the v2 result |
+
+`web2.auth.verifyCredentials` stays after March 2027. `web2.auth.v2.register` still creates email and password accounts, and a social account can later set a password with forgot-password. Social unlock uses `web2.auth.v2.verifySocial`.
 
 ## Next Steps
 

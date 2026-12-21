@@ -21,6 +21,11 @@ describe('0.6.6 release notes', () => {
     expect(section).toContain('## [0.6.6] - 2026-12-21');
     expect(section).toContain('CustodyKeyResult.email');
     expect(section).toContain("method: 'social'");
+    expect(section).toContain('web2.auth.v2.verifySocial');
+    expect(section).toContain('POST /web2/v2/auth/verify-social');
+    expect(section).toContain('Password unlock stays on `web2.auth.verifyCredentials`.');
+    expect(section).toContain('That check remains after the March 2027 v1 removal');
+    expect(section).not.toContain('until the March 2027 v1 removal');
   });
 });
 
@@ -60,7 +65,6 @@ describe('published auth comments', () => {
       'resendOtp',
       'forgotPassword',
       'resetPassword',
-      'verifyCredentials',
       'requestAccountDeletion',
       'confirmAccountDeletion',
       'retryNodeRegistration',
@@ -74,6 +78,12 @@ describe('published auth comments', () => {
     const fileComment = auth.slice(0, auth.indexOf('import '));
     expect(fileComment).not.toContain('@deprecated');
     expect(fileComment).toContain('web2.auth v1 will be removed in March 2027.');
+    expect(fileComment).toContain('`verifyCredentials` stays after that removal.');
+
+    const verifyStart = auth.lastIndexOf('/**', auth.indexOf('function verifyCredentials'));
+    const verifyComment = auth.slice(verifyStart, auth.indexOf('*/', verifyStart));
+    expect(verifyComment).not.toContain('@deprecated');
+    expect(verifyComment).toContain('This check stays after the March 2027 v1 removal.');
   });
 
   it('describes the custody seed without the unwrap', () => {
@@ -127,9 +137,11 @@ describe('llm.txt generator', () => {
 describe('verifySocial docs', () => {
   it('documents the v2 social token check', () => {
     const notes = read('CHANGELOG.md');
+    const released = notes.slice(notes.indexOf('## [0.6.6]'), notes.indexOf('## [0.6.5]'));
+    expect(released).toContain('web2.auth.v2.verifySocial');
+    expect(released).toContain('POST /web2/v2/auth/verify-social');
     const unreleased = notes.slice(notes.indexOf('## [Unreleased]'), notes.indexOf('## [0.6.6]'));
-    expect(unreleased).toContain('web2.auth.v2.verifySocial');
-    expect(unreleased).toContain('POST /web2/v2/auth/verify-social');
+    expect(unreleased).not.toContain('web2.auth.v2.verifySocial');
 
     const skill = read('skill.md');
     expect(skill).toContain('web2.auth.v2.verifySocial');

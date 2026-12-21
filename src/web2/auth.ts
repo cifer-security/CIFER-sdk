@@ -6,9 +6,13 @@
  *
  * These v1 functions stay callable until that removal: `register`,
  * `verifyEmail`, `registerKey`, `resendOtp`, `forgotPassword`,
- * `resetPassword`, `verifyCredentials`, `requestAccountDeletion`,
+ * `resetPassword`, `requestAccountDeletion`,
  * `confirmAccountDeletion`, `retryNodeRegistration`, and
  * `nodeRegistrationStatus`.
+ *
+ * `verifyCredentials` stays after that removal. Password accounts from
+ * `web2.auth.v2.register` still use it, and a social account can later
+ * set a password with forgot-password.
  */
 
 import type {
@@ -328,8 +332,12 @@ export async function resetPassword(
 }
 
 /**
- * @deprecated web2.auth v1 will be removed in March 2027. Password unlock stays on v1 verifyCredentials until March 2027. Social unlock uses web2.auth.v2.verifySocial.
  * Verify Web2 email + password credentials against the Blackbox principal store.
+ *
+ * This check stays after the March 2027 v1 removal. `web2.auth.v2.register`
+ * still creates email and password accounts, and a social account can later
+ * set a password with `web2.auth.v2.forgotPassword` and
+ * `web2.auth.v2.resetPassword`. Social unlock uses `web2.auth.v2.verifySocial`.
  *
  * **Web2 only** (`chainId = -1`). This function is not available for Web3
  * wallet users. It validates credentials only — it does **not** create a

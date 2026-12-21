@@ -8,17 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- **`web2.auth.v2.verifySocial()`** — Check a stored social provider token without signing in. `POST /web2/v2/auth/verify-social` with `{ provider, token }`. Success returns `{ valid: true, principalId }`. The call does not create a session and does not return a custody key. Invalid input or a rejected token throws `Web2AuthError`. Apps store `provider` and `token`, reuse the token while it is unexpired, and obtain a new provider token only after expiry. Blackbox only checks the token the app sends. Usual lifetimes: Google ID token about 1 hour, Apple identity token about 10 minutes, Facebook mobile access token often about 60 days. Password unlock stays on `web2.auth.verifyCredentials` until the March 2027 v1 removal.
-
 ---
 
 ## [0.6.6] - 2026-12-21
 
 ### Added
 
-- **`CustodyKeyResult.email`** — optional account email. Social login returns it when Blackbox includes it. `web2.auth.v2.login({ method: 'social', provider, token, blackboxUrl })` copies `email` onto the result. The field is omitted when the response has no email.
+- **`CustodyKeyResult.email`** — optional account email. Social login returns it when Blackbox includes it. `web2.auth.v2.login({ method: 'social', provider, token, blackboxUrl })` copies `email` onto the result. The field is omitted when the response has no email. Apple may omit email on a later login, so the app can store this value when the device does not already have it.
+- **`web2.auth.v2.verifySocial()`** — Check a stored social provider token without signing in. `POST /web2/v2/auth/verify-social` with `{ provider, token }`. Success returns `{ valid: true, principalId }`. The call does not create a session and does not return a custody key. Invalid input or a rejected token throws `Web2AuthError`. Apps store `provider` and `token`, reuse the token while it is unexpired, and obtain a new provider token only after expiry. Blackbox only checks the token the app sends. Usual lifetimes: Google ID token about 1 hour, Apple identity token about 10 minutes, Facebook mobile access token often about 60 days. Password unlock stays on `web2.auth.verifyCredentials`. That check remains after the March 2027 v1 removal: `web2.auth.v2.register` still creates email and password accounts, and a social account can later set a password with `web2.auth.v2.forgotPassword` and `web2.auth.v2.resetPassword`.
+
+### Notes
+
+- **`web2.auth.verifyCredentials()`** stays after March 2027. Other `web2.auth` v1 functions are still scheduled for that removal.
 
 ---
 

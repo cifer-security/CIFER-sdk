@@ -14,9 +14,13 @@ web2.auth v1 will be removed in March 2027. Use `web2.auth.v2`.
 
 These v1 functions stay callable until that removal: `register`,
 `verifyEmail`, `registerKey`, `resendOtp`, `forgotPassword`,
-`resetPassword`, `verifyCredentials`, `requestAccountDeletion`,
+`resetPassword`, `requestAccountDeletion`,
 `confirmAccountDeletion`, `retryNodeRegistration`, and
 `nodeRegistrationStatus`.
+
+`verifyCredentials` stays after that removal. Password accounts from
+`web2.auth.v2.register` still use it, and a social account can later
+set a password with forgot-password.
 
 ## Namespaces
 
@@ -28,7 +32,7 @@ These v1 functions stay callable until that removal: `register`,
 
 > **register**(`params`): `Promise`\<[`RegisterResult`](../../../../../../index.md#registerresult)\>
 
-Defined in: [web2/auth.ts:88](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L88)
+Defined in: [web2/auth.ts:92](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L92)
 
 #### Parameters
 
@@ -69,7 +73,7 @@ console.log('Principal ID:', result.principalId);
 
 > **verifyEmail**(`params`): `Promise`\<[`VerifyEmailResult`](../../../../../../index.md#verifyemailresult)\>
 
-Defined in: [web2/auth.ts:135](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L135)
+Defined in: [web2/auth.ts:139](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L139)
 
 #### Parameters
 
@@ -107,7 +111,7 @@ console.log('Verified:', result.emailVerified);
 
 > **registerKey**(`params`): `Promise`\<[`RegisterKeyResult`](../../../../../../index.md#registerkeyresult)\>
 
-Defined in: [web2/auth.ts:193](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L193)
+Defined in: [web2/auth.ts:197](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L197)
 
 #### Parameters
 
@@ -156,7 +160,7 @@ if (result.nodeRegistrationStatus !== 'complete') {
 
 > **resendOtp**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:250](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L250)
+Defined in: [web2/auth.ts:254](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L254)
 
 #### Parameters
 
@@ -185,7 +189,7 @@ Has a 60-second cooldown between requests.
 
 > **forgotPassword**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:279](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L279)
+Defined in: [web2/auth.ts:283](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L283)
 
 #### Parameters
 
@@ -214,7 +218,7 @@ Has a 60-second cooldown between requests.
 
 > **resetPassword**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:306](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L306)
+Defined in: [web2/auth.ts:310](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L310)
 
 #### Parameters
 
@@ -237,11 +241,25 @@ Reset a password using the OTP from forgotPassword.
 
 ***
 
-### ~~verifyCredentials()~~
+### verifyCredentials()
 
 > **verifyCredentials**(`params`): `Promise`\<[`VerifyCredentialsResult`](../../../../../../index.md#verifycredentialsresult)\>
 
-Defined in: [web2/auth.ts:356](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L356)
+Defined in: [web2/auth.ts:364](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L364)
+
+Verify Web2 email + password credentials against the Blackbox principal store.
+
+This check stays after the March 2027 v1 removal. `web2.auth.v2.register`
+still creates email and password accounts, and a social account can later
+set a password with `web2.auth.v2.forgotPassword` and
+`web2.auth.v2.resetPassword`. Social unlock uses `web2.auth.v2.verifySocial`.
+
+**Web2 only** (`chainId = -1`). This function is not available for Web3
+wallet users. It validates credentials only — it does **not** create a
+session or return session tokens.
+
+Use this when another system needs to confirm that a user entered the
+correct email and password before proceeding (e.g. app unlock, key rotation).
 
 #### Parameters
 
@@ -256,18 +274,6 @@ Verification parameters
 `Promise`\<[`VerifyCredentialsResult`](../../../../../../index.md#verifycredentialsresult)\>
 
 `{ valid: true, principalId }` on success
-
-#### Deprecated
-
-web2.auth v1 will be removed in March 2027. Password unlock stays on v1 verifyCredentials until March 2027. Social unlock uses web2.auth.v2.verifySocial.
-Verify Web2 email + password credentials against the Blackbox principal store.
-
-**Web2 only** (`chainId = -1`). This function is not available for Web3
-wallet users. It validates credentials only — it does **not** create a
-session or return session tokens.
-
-Use this when another system needs to confirm that a user entered the
-correct email and password before proceeding (e.g. app unlock, key rotation).
 
 #### Throws
 
@@ -291,7 +297,7 @@ console.log('Principal ID:', result.principalId);
 
 > **requestAccountDeletion**(`params`): `Promise`\<\{ `message`: `string`; \}\>
 
-Defined in: [web2/auth.ts:399](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L399)
+Defined in: [web2/auth.ts:407](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L407)
 
 #### Parameters
 
@@ -319,7 +325,7 @@ verified, active account. Does not throw on "no such account".
 
 > **confirmAccountDeletion**(`params`): `Promise`\<[`ConfirmAccountDeletionResult`](../../../../../../index.md#confirmaccountdeletionresult)\>
 
-Defined in: [web2/auth.ts:430](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L430)
+Defined in: [web2/auth.ts:438](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L438)
 
 #### Parameters
 
@@ -345,7 +351,7 @@ same principalId (old secrets return).
 
 > **retryNodeRegistration**(`params`): `Promise`\<[`RetryNodeRegistrationResult`](../../../../../../index.md#retrynoderegistrationresult)\>
 
-Defined in: [web2/auth.ts:461](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L461)
+Defined in: [web2/auth.ts:469](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L469)
 
 #### Parameters
 
@@ -373,7 +379,7 @@ was partial or pending.
 
 > **nodeRegistrationStatus**(`principalId`, `blackboxUrl`, `options?`): `Promise`\<[`NodeRegistrationStatusResult`](../../../../../../index.md#noderegistrationstatusresult)\>
 
-Defined in: [web2/auth.ts:501](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/auth.ts#L501)
+Defined in: [web2/auth.ts:509](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/auth.ts#L509)
 
 #### Parameters
 

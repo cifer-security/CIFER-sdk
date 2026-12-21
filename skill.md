@@ -1088,7 +1088,7 @@ const deletion = await web2.auth.v2.deleteAccount({
 
 `provider` is `'google'`, `'facebook'`, or `'apple'`. Pass `email` on social login only when the app has one to check.
 
-v2 has no separate key-registration call and no node-retry call. Social unlock uses `web2.auth.v2.verifySocial`. Password unlock still uses `web2.auth.verifyCredentials` until the March 2027 removal. `nodeRegistrationStatus` is a field on `CustodyKeyResult`. Account deletion is `web2.auth.v2.deleteAccount({ session, blackboxUrl })`. The previous `web2.auth` functions stay callable until the March 2027 removal.
+v2 has no separate key-registration call and no node-retry call. Social unlock uses `web2.auth.v2.verifySocial`. Password unlock stays on `web2.auth.verifyCredentials`. That check remains after the March 2027 v1 removal: `web2.auth.v2.register` still creates email and password accounts, and a social account can later set a password with forgot-password. `nodeRegistrationStatus` is a field on `CustodyKeyResult`. Account deletion is `web2.auth.v2.deleteAccount({ session, blackboxUrl })`. The other `web2.auth` v1 functions stay callable until the March 2027 removal.
 
 ### local Namespace
 

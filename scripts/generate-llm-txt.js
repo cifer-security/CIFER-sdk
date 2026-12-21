@@ -1427,8 +1427,10 @@ The caller stores privateKey and builds an Ed25519Signer for
 web2.session.createManagedSession. The SDK does not store the seed and
 does not open the session. v2 has no separate key-registration call
 and no node-retry call. Social unlock uses web2.auth.v2.verifySocial.
-Password unlock still uses web2.auth.verifyCredentials until the
-March 2027 removal. nodeRegistrationStatus
+Password unlock stays on web2.auth.verifyCredentials. That check
+remains after the March 2027 v1 removal: web2.auth.v2.register still
+creates email and password accounts, and a social account can later
+set a password with forgot-password. nodeRegistrationStatus
 is a field on CustodyKeyResult.
 
 Build the signer from the hex seed with @noble/ed25519:
@@ -1538,13 +1540,15 @@ v1 names, removed in March 2027:
   resendOtp
   forgotPassword
   resetPassword
-  verifyCredentials
   requestAccountDeletion
   confirmAccountDeletion
   retryNodeRegistration
   nodeRegistrationStatus
 
 Do not use those names in new code. web2.auth v1 will be removed in March 2027.
+verifyCredentials stays after that removal. Password accounts from
+web2.auth.v2.register still use it, and a social account can later set
+a password with forgot-password.
 
 ${SUB_SEPARATOR}
 7.2 web2.session

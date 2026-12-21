@@ -16,7 +16,7 @@ Web2 delegate management
 
 > **setDelegate**(`params`): `Promise`\<[`SetWeb2DelegateResult`](../../../../../index.md#setweb2delegateresult)\>
 
-Defined in: [web2/delegate.ts:54](https://github.com/cifer-security/CIFER-sdk/blob/c230c57012703396de809b380b4bb5002d34c4b4/src/web2/delegate.ts#L54)
+Defined in: [web2/delegate.ts:54](https://github.com/cifer-security/CIFER-sdk/blob/ee1b9d17a72f6b905ce5170def86a2a9663ddbb3/src/web2/delegate.ts#L54)
 
 Set or remove a delegate for a Web2 secret.
 

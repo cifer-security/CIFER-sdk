@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.6.6] - 2026-12-21
+
+### Added
+
+- **`CustodyKeyResult.email`** — optional account email. Social login returns it when Blackbox includes it. `web2.auth.v2.login({ method: 'social', provider, token, blackboxUrl })` copies `email` onto the result. The field is omitted when the response has no email.
+
+---
+
 ## [0.6.5] - 2026-12-17
 
 ### Added

@@ -9,10 +9,25 @@ function read(path: string): string {
   return readFileSync(`${root}/${path}`, 'utf8');
 }
 
-describe('0.6.5 release notes', () => {
+describe('0.6.6 release notes', () => {
   it('bumps the package version', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('0.6.5');
+    expect(pkg.version).toBe('0.6.6');
+  });
+
+  it('records the social login email on CustodyKeyResult', () => {
+    const notes = read('CHANGELOG.md');
+    const section = notes.slice(notes.indexOf('## [0.6.6]'), notes.indexOf('## [0.6.5]'));
+    expect(section).toContain('## [0.6.6] - 2026-12-21');
+    expect(section).toContain('CustodyKeyResult.email');
+    expect(section).toContain("method: 'social'");
+  });
+});
+
+describe('0.6.5 release notes', () => {
+  it('keeps the 0.6.5 heading', () => {
+    const notes = read('CHANGELOG.md');
+    expect(notes).toContain('## [0.6.5] - 2026-12-17');
   });
 
   it('records v2 auth, local helpers, and the March 2027 removal', () => {
@@ -102,7 +117,7 @@ describe('llm.txt generator', () => {
     expect(llm).toContain('web2.auth.v2.resetPassword');
     expect(llm).toContain('web2.auth.v2.deleteAccount');
     expect(llm).toContain('local.generateKeyPair');
-    expect(llm).toContain('Version: 0.6.5');
+    expect(llm).toContain('Version: 0.6.6');
     expect(llm.toLowerCase()).not.toContain('mlkem');
     expect(llm).not.toContain('web2.auth.registerKey');
   });
@@ -132,7 +147,7 @@ describe('docusaurus auth sources', () => {
 describe('skill.md', () => {
   it('teaches v2 routes for 0.6.5', () => {
     const skill = read('skill.md');
-    expect(skill).toContain('CIFER SDK (v0.6.5)');
+    expect(skill).toContain('CIFER SDK (v0.6.6)');
     expect(skill).toContain('web2.auth v1 will be removed in March 2027.');
     expect(skill).toContain('web2.auth.v2.register');
     expect(skill).toContain('web2.auth.v2.login');
